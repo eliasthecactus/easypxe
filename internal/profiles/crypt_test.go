@@ -21,8 +21,12 @@ func TestSHA512CryptOpenSSL(t *testing.T) {
 		if err != nil {
 			t.Skip("openssl not available")
 		}
-		if got := sha512Crypt(pw, "o2opPVZWfwF8y/If"); got != strings.TrimSpace(string(out)) {
-			t.Fatalf("%q: got %s want %s", pw, got, out)
+		want := strings.TrimSpace(string(out))
+		if !strings.HasPrefix(want, "$6$") {
+			continue // OpenSSL 3 prints "<NULL>" for an empty password
+		}
+		if got := sha512Crypt(pw, "o2opPVZWfwF8y/If"); got != want {
+			t.Fatalf("%q: got %s want %s", pw, got, want)
 		}
 	}
 }
