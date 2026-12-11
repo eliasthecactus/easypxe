@@ -9,6 +9,7 @@ import (
 	"github.com/eliasthecactus/easypxe/internal/clients"
 	"github.com/eliasthecactus/easypxe/internal/dhcp"
 	"github.com/eliasthecactus/easypxe/internal/fsutil"
+	"github.com/eliasthecactus/easypxe/internal/menu"
 	"github.com/eliasthecactus/easypxe/internal/settings"
 )
 
@@ -203,21 +204,15 @@ type clientView struct {
 }
 
 func (a *App) entryLabel(id string) string {
+	if id == menu.LocalEntry {
+		return "Boot from local disk (automatic)"
+	}
 	for _, e := range a.settings.Get().Menu.Entries {
 		if e.ID == id {
 			return e.Label
 		}
 	}
 	return ""
-}
-
-func (a *App) entryIsLocal(id string) bool {
-	for _, e := range a.settings.Get().Menu.Entries {
-		if e.ID == id {
-			return e.Type == settings.EntryLocal
-		}
-	}
-	return false
 }
 
 func (a *App) clientList() []clientView {

@@ -4,6 +4,7 @@ package settings
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -54,6 +55,73 @@ type Menu struct {
 	TimeoutSec int         `json:"timeoutSec"` // 0 = wait forever
 	DefaultID  string      `json:"defaultId"`
 	Entries    []MenuEntry `json:"entries"`
+	// LocalAfterInstall boots a PC from its disk once an automatic install
+	// on it has started (Windows reboots during setup) or finished, until
+	// someone clicks "Reinstall" for it.
+	LocalAfterInstall bool       `json:"localAfterInstall"`
+	Rules             []BootRule `json:"rules"`
+}
+
+// UnmarshalJSON turns LocalAfterInstall on when the key is missing:
+// settings, backups and API clients from before v0.3 do not know it.
+func (m *Menu) UnmarshalJSON(b []byte) error {
+	type plain Menu
+	var keys map[string]json.RawMessage
+	if err := json.Unmarshal(b, &keys); err != nil {
+		return err
+	}
+	p := plain(*m)
+	if err := json.Unmarshal(b, &p); err != nil {
+		return err
+	}
+	if _, ok := keys["localAfterInstall"]; !ok {
+		p.LocalAfterInstall = true
+	}
+	*m = Menu(p)
+	return nil
+}
+
+// Rule actions.
+const (
+	ActionDefault = "default" // menu with this default entry (and timeout)
+	ActionBoot    = "boot"    // start the entry without the menu
+	ActionLocal   = "local"   // boot the local disk without the menu
+	ActionMenu    = "menu"    // menu without a timeout
+)
+
+// Rule fields a condition can test. iPXE reports them when it loads the menu.
+const (
+	FieldMAC          = "mac"          // 00:1a:2b:*, or a prefix
+	FieldIP           = "ip"           // 10.0.0.0/24, 10.0.0.5, 10.0.0.10-10.0.0.50
+	FieldFirmware     = "firmware"     // bios, uefi
+	FieldArch         = "arch"         // x86, arm64
+	FieldManufacturer = "manufacturer" // SMBIOS, e.g. "HP", "Dell Inc."
+	FieldProduct      = "product"      // SMBIOS model, e.g. "HP EliteBook 8*"
+	FieldSerial       = "serial"
+	FieldUUID         = "uuid"
+	FieldAsset        = "asset" // asset tag
+)
+
+var ruleFields = map[string]bool{FieldMAC: true, FieldIP: true, FieldFirmware: true, FieldArch: true,
+	FieldManufacturer: true, FieldProduct: true, FieldSerial: true, FieldUUID: true, FieldAsset: true}
+
+// BootRule picks the boot of the PCs it matches: all conditions must match
+// (none = every PC). The first enabled rule that matches wins.
+type BootRule struct {
+	ID         string      `json:"id"`
+	Name       string      `json:"name"`
+	Enabled    bool        `json:"enabled"`
+	Match      []RuleMatch `json:"match"`
+	Action     string      `json:"action"`
+	EntryID    string      `json:"entryId,omitempty"`
+	TimeoutSec int         `json:"timeoutSec,omitempty"` // default action: 0 = menu timeout
+}
+
+// RuleMatch is one condition. Value may list alternatives with commas;
+// * and ? are wildcards; case does not matter.
+type RuleMatch struct {
+	Field string `json:"field"`
+	Value string `json:"value"`
 }
 
 const (
@@ -89,6 +157,9 @@ func Defaults() Settings {
 			Title:      "easypxe",
 			TimeoutSec: 20,
 			DefaultID:  "local",
+			Rules:      []BootRule{},
+			// on for new installs: a PC that was installed boots from its disk
+			LocalAfterInstall: true,
 			Entries: []MenuEntry{
 				{ID: "local", Label: "Boot from local disk", Type: EntryLocal, Enabled: true},
 				{ID: "shell", Label: "iPXE shell", Type: EntryShell, Enabled: true},
@@ -209,6 +280,9 @@ func (m *Menu) Validate() error {
 		if seen[e.ID] {
 			return verr(f+".id", "duplicate id %q", e.ID)
 		}
+		if strings.HasPrefix(e.ID, "easypxe") {
+			return verr(f+".id", "ids starting with easypxe are reserved")
+		}
 		seen[e.ID] = true
 		if strings.TrimSpace(e.Label) == "" || len(e.Label) > 80 || strings.ContainsAny(e.Label, "\r\n") {
 			return verr(f+".label", "1 to 80 characters, one line")
@@ -252,7 +326,123 @@ func (m *Menu) Validate() error {
 	if !defaultOK {
 		return verr("defaultId", "the default entry must exist and be enabled")
 	}
+	return m.validateRules()
+}
+
+func (m *Menu) validateRules() error {
+	if m.Rules == nil {
+		m.Rules = []BootRule{}
+	}
+	if len(m.Rules) > 100 {
+		return verr("rules", "at most 100 rules")
+	}
+	bootable := map[string]bool{}
+	for _, e := range m.Entries {
+		if e.Enabled && e.Type != EntryHeader {
+			bootable[e.ID] = true
+		}
+	}
+	seen := map[string]bool{}
+	for i := range m.Rules {
+		r := &m.Rules[i]
+		f := fmt.Sprintf("rules.%d", i)
+		r.Name = strings.TrimSpace(r.Name)
+		if !idRe.MatchString(r.ID) || seen[r.ID] {
+			return verr(f+".id", "invalid or duplicate rule id")
+		}
+		seen[r.ID] = true
+		if r.Name == "" || len(r.Name) > 60 || strings.ContainsAny(r.Name, "\r\n") {
+			return verr(f+".name", "1 to 60 characters, one line")
+		}
+		if r.Match == nil {
+			r.Match = []RuleMatch{}
+		}
+		if len(r.Match) > 10 {
+			return verr(f+".match", "at most 10 conditions")
+		}
+		for j := range r.Match {
+			c := &r.Match[j]
+			c.Value = strings.TrimSpace(c.Value)
+			cf := fmt.Sprintf("%s.match.%d", f, j)
+			if !ruleFields[c.Field] {
+				return verr(cf+".field", "unknown field")
+			}
+			if c.Value == "" || len(c.Value) > 500 || ctrl(c.Value) {
+				return verr(cf+".value", "1 to 500 characters, one line")
+			}
+			if err := checkRuleValue(c.Field, c.Value); err != nil {
+				return verr(cf+".value", "%s", err)
+			}
+		}
+		switch r.Action {
+		case ActionDefault, ActionBoot:
+			if !bootable[r.EntryID] {
+				return verr(f+".entryId", "choose an enabled menu entry")
+			}
+		case ActionLocal, ActionMenu:
+			r.EntryID = ""
+		default:
+			return verr(f+".action", "unknown action")
+		}
+		if r.Action != ActionDefault {
+			r.TimeoutSec = 0
+		}
+		if r.TimeoutSec < 0 || r.TimeoutSec > 3600 {
+			return verr(f+".timeoutSec", "must be between 0 and 3600 seconds")
+		}
+	}
 	return nil
+}
+
+func ctrl(s string) bool {
+	for _, r := range s {
+		if r < 32 || r == 127 {
+			return true
+		}
+	}
+	return false
+}
+
+func checkRuleValue(field, value string) error {
+	for _, v := range strings.Split(value, ",") {
+		v = strings.TrimSpace(v)
+		switch field {
+		case FieldFirmware:
+			if v != "bios" && v != "uefi" {
+				return errors.New("bios or uefi")
+			}
+		case FieldArch:
+			if v != "x86" && v != "arm64" {
+				return errors.New("x86 or arm64")
+			}
+		case FieldIP:
+			if _, ok := ParseIPMatch(v); !ok {
+				return fmt.Errorf("%q is not an IP address, network (10.0.0.0/24) or range (10.0.0.10-10.0.0.50)", v)
+			}
+		}
+	}
+	return nil
+}
+
+// ParseIPMatch parses one IP condition into a function.
+func ParseIPMatch(v string) (func(net.IP) bool, bool) {
+	if _, n, err := net.ParseCIDR(v); err == nil && n.IP.To4() != nil {
+		return n.Contains, true
+	}
+	if a, b, ok := strings.Cut(v, "-"); ok {
+		lo, hi := ipv4(a), ipv4(b)
+		if lo == nil || hi == nil || bytes.Compare(lo, hi) > 0 {
+			return nil, false
+		}
+		return func(ip net.IP) bool {
+			ip = ip.To4()
+			return ip != nil && bytes.Compare(ip, lo) >= 0 && bytes.Compare(ip, hi) <= 0
+		}, true
+	}
+	if one := ipv4(v); one != nil {
+		return func(ip net.IP) bool { return one.Equal(ip) }, true
+	}
+	return nil, false
 }
 
 // Manager loads, validates, stores and broadcasts settings.
@@ -291,6 +481,11 @@ func (m *Manager) Get() Settings {
 	defer m.mu.RUnlock()
 	s := m.cur
 	s.Menu.Entries = append([]MenuEntry(nil), m.cur.Menu.Entries...)
+	s.Menu.Rules = make([]BootRule, len(m.cur.Menu.Rules))
+	for i, r := range m.cur.Menu.Rules {
+		r.Match = append([]RuleMatch{}, r.Match...)
+		s.Menu.Rules[i] = r
+	}
 	s.Network.Full.DNS = append([]string{}, m.cur.Network.Full.DNS...)
 	return s
 }

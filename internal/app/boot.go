@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/eliasthecactus/easypxe/internal/images"
-	"github.com/eliasthecactus/easypxe/internal/menu"
 	"github.com/eliasthecactus/easypxe/internal/profiles"
 	"github.com/eliasthecactus/easypxe/internal/settings"
 	"github.com/eliasthecactus/easypxe/internal/smb"
@@ -18,10 +17,6 @@ type lookup struct{ a *App }
 func (l lookup) Image(id string) (images.Image, bool)       { return l.a.images.Get(id) }
 func (l lookup) Profile(id string) (profiles.Profile, bool) { return l.a.profiles.Get(id) }
 func (l lookup) SecureBoot() bool                           { return l.a.settings.Get().Network.SecureBoot }
-
-func (a *App) renderMenu() string {
-	return menu.Render(a.settings.Get().Menu, a.bootURL(), lookup{a})
-}
 
 func (a *App) serverIP() string {
 	a.mu.Lock()
@@ -123,7 +118,7 @@ func (a *App) renderBoot(p string, r *http.Request) (string, string, bool) {
 			ed, _ := img.Edition(e.Edition)
 			t := profiles.WinTarget{
 				UEFI: r.URL.Query().Get("fw") != "pcbios", EditionIndex: e.Edition, EditionID: ed.EditionID,
-				ImageLang: img.DefaultLanguage(e.Edition), BootURL: boot, ComputerName: prof.Windows.ComputerName(),
+				ImageLang: img.DefaultLanguage(e.Edition), BootURL: boot, ComputerName: prof.Windows.ComputerName(clean(ipxeQuery(r).Get("serial"))),
 			}
 			return prof.Windows.Unattend(t), "application/xml; charset=utf-8", true
 		}
@@ -176,7 +171,7 @@ func (a *App) preview(p profiles.Profile, format string, img images.Image, editi
 	case profiles.KindWindows:
 		ed, _ := img.Edition(edition)
 		t := profiles.WinTarget{UEFI: format != "bios", EditionIndex: edition, EditionID: ed.EditionID,
-			ImageLang: img.DefaultLanguage(edition), BootURL: boot, ComputerName: p.Windows.ComputerName()}
+			ImageLang: img.DefaultLanguage(edition), BootURL: boot, ComputerName: p.Windows.ComputerName("PF3EXAMPLE")}
 		if t.EditionIndex == 0 {
 			t.EditionIndex = 1
 		}

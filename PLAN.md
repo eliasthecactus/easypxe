@@ -337,10 +337,36 @@ Open before v0.1.0: create the public repo, commit, push, tag v0.1.0 (runs the r
 - Lab (Proxmox OVMF with Microsoft keys enrolled): Ubuntu 24.04 installed
   with Secure Boot on (mokutil: enabled).
 
-## Next: boot rules and richer profiles (v0.3, plan)
+## v0.3 (boot rules and richer profiles, 11.12.2026)
 
-Research notes (Schneegans generator, autoinstall/preseed/kickstart,
-FOG/MAAS/Foreman) are summarized here; nothing built yet.
+Built: boot rules with test box, local boot after a finished install
+(installed table, pending install keeps setup restarts on disk, Reinstall
+on menu page and dashboard), Windows profile options below (lists from the
+Schneegans generator, scripts via `<Extensions>`), Linux options below.
+Not built from this plan: several local users, lockout policy, home
+location select, target disk rule for Windows, btrfs and SSD choice,
+extra repos.
+
+Lab test (11.12.2026, Proxmox OVMF with Secure Boot):
+- Rule on MAC + UEFI started the Windows 11 install with no menu; Setup's
+  reboots went to the disk ("install running"), also across an easypxe
+  restart (pending state is saved). After the report the PC boots from
+  disk ("installed"). Name from serial: LAB-ESTSN0042XY.
+- Inside Windows: scripts extracted from Panther\unattend.xml and run in
+  specialize; RDP, no auto BitLocker, long paths, RemoteSigned, apps
+  removed, 1000 MB recovery with WinRE on, taskbar left, search icon,
+  This PC, classic menu, per-user script: all as set. Wi-Fi not testable
+  (VM has no Wi-Fi adapter).
+- Rule on serial glob DEBSN* installed Debian 13 (LVM, largest disk,
+  minimal, NTP, firewall); host name lab-debsn7781; boots from disk after.
+- Found and fixed: the stub ran the menu twice when it handed back to the
+  firmware (exit 1 started the fallback chain); "+" in SMBIOS values read
+  as a space; disk boots during Setup replaced the install's entry name;
+  menu PUT without the new keys turned local-after-install off.
+- Restarting easypxe while Setup copies the image breaks that install
+  (Samba restarts): documented under Limits.
+
+Original plan:
 
 ### Boot rules (default entry per device)
 

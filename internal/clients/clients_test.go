@@ -19,7 +19,7 @@ func TestFlow(t *testing.T) {
 		t.Fatalf("want 2 entries before the MAC is known, got %d", len(l))
 	}
 	step(time.Second)
-	tr.Chose("aa:bb:cc:dd:ee:ff", "10.0.0.5", "win11", false)
+	tr.Chose("aa:bb:cc:dd:ee:ff", "10.0.0.5", "win11", ChoseOther)
 	l := tr.List()
 	if len(l) != 1 || l[0].IP != "10.0.0.5" || l[0].Stage != StageBooting || l[0].Entry != "win11" || l[0].Firmware != "UEFI x64" {
 		t.Fatalf("after merge: %+v", l)
@@ -43,7 +43,7 @@ func TestFlow(t *testing.T) {
 
 func TestFinishedFallback(t *testing.T) {
 	tr := New()
-	tr.Chose("aa:aa:aa:aa:aa:aa", "10.0.0.9", "ubuntu", false)
+	tr.Chose("aa:aa:aa:aa:aa:aa", "10.0.0.9", "ubuntu", ChoseOther)
 	tr.Seen("10.0.0.9", StageInstalling, "user-data")
 	tr.Finished("10.0.0.40", "lab-xyz") // installed system got another IP
 	l := tr.List()
@@ -57,7 +57,7 @@ func TestLocalSkipAndSnapshot(t *testing.T) {
 	now := time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)
 	tr.now = func() time.Time { return now }
 	mac := "aa:bb:cc:dd:ee:01"
-	tr.Chose(mac, "10.0.0.9", "local", true)
+	tr.Chose(mac, "10.0.0.9", "local", ChoseLocal)
 	if !tr.SkipBoot(mac) {
 		t.Fatal("firmware requests right after 'local' should be skipped")
 	}
@@ -65,7 +65,7 @@ func TestLocalSkipAndSnapshot(t *testing.T) {
 	if tr.SkipBoot(mac) {
 		t.Fatal("skip should end after LocalSkip")
 	}
-	tr.Chose(mac, "10.0.0.9", "win11", false)
+	tr.Chose(mac, "10.0.0.9", "win11", ChoseOther)
 	if tr.SkipBoot(mac) {
 		t.Fatal("an install entry must not skip")
 	}
@@ -86,5 +86,51 @@ func TestLocalSkipAndSnapshot(t *testing.T) {
 	}
 	if tr.Version() != v {
 		t.Fatal("version changed without an update")
+	}
+}
+
+func TestPendingInstall(t *testing.T) {
+	tr := New()
+	now := time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)
+	tr.now = func() time.Time { return now }
+	mac := "52:54:00:00:00:01"
+	tr.Chose(mac, "10.0.0.20", "win11", ChoseInstall)
+	if e, ok := tr.PendingInstall(mac); !ok || e != "win11" {
+		t.Fatalf("pending: %q %v", e, ok)
+	}
+	// Setup reboots: easypxe boots it from disk, the install stays pending
+	tr.Chose(mac, "10.0.0.20", "easypxe-local", ChoseAutoLocal)
+	if _, ok := tr.PendingInstall(mac); !ok {
+		t.Fatal("auto local boot must keep the pending install")
+	}
+	if !tr.SkipBoot(mac) {
+		t.Fatal("auto local boot must skip the next firmware boot pass")
+	}
+	if c := tr.List()[0]; c.Entry != "win11" || c.Stage != StageInstalling {
+		t.Fatalf("auto local boot during an install: entry %q stage %q", c.Entry, c.Stage)
+	}
+	// the installed system reports from another address
+	var got Client
+	tr.OnFinished = func(c Client) { got = c }
+	tr.Finished("10.0.0.99", "PC-1")
+	if _, ok := tr.PendingInstall(mac); ok {
+		t.Fatal("finished must clear the pending install")
+	}
+	if got.Entry != "win11" {
+		t.Fatalf("install recorded for entry %q, want win11", got.Entry)
+	}
+	tr.Chose(mac, "10.0.0.20", "win11", ChoseInstall)
+	now = now.Add(4 * time.Hour)
+	if _, ok := tr.PendingInstall(mac); ok {
+		t.Fatal("a pending install expires")
+	}
+	b, _ := tr.Snapshot()
+	tr2 := New()
+	tr2.now = tr.now
+	if err := tr2.Restore(b); err != nil {
+		t.Fatal(err)
+	}
+	if c := tr2.List()[0]; c.Pending != "win11" {
+		t.Fatalf("snapshot lost the pending install: %+v", c)
 	}
 }

@@ -169,9 +169,18 @@ func (a *App) imageRoutes(api *http.ServeMux) {
 		for _, k := range profiles.Keyboards {
 			kbs = append(kbs, keyboardInfo{k.ID, k.Label})
 		}
+		list := a.profiles.List()
+		for i := range list {
+			if w := list[i].Windows; w != nil { // profiles from before v0.3 in today's form
+				c := *w
+				c.Upgrade()
+				list[i].Windows = &c
+			}
+		}
 		writeJSON(w, http.StatusOK, map[string]any{
-			"profiles": a.profiles.List(), "keyboards": kbs,
-			"defaults": map[string]any{"windows": profiles.DefaultWindows(), "linux": profiles.DefaultLinux()},
+			"profiles": list, "keyboards": kbs,
+			"defaults":     map[string]any{"windows": profiles.DefaultWindows(), "linux": profiles.DefaultLinux()},
+			"windowsLists": profiles.Lists(), "linuxLocales": profiles.LinuxLocales, "linuxTimeZones": profiles.LinuxTimeZones,
 		})
 	})
 	save := func(w http.ResponseWriter, r *http.Request, id string) {

@@ -287,5 +287,20 @@ func (a *App) mapMenu(m settings.Menu, from []backupImage, profileIDs map[string
 		out.Entries = settings.Defaults().Menu.Entries
 		out.DefaultID = settings.Defaults().Menu.DefaultID
 	}
+	// Rules that start or preselect a dropped entry go too.
+	kept := map[string]bool{}
+	for _, e := range out.Entries {
+		if e.Enabled && e.Type != settings.EntryHeader {
+			kept[e.ID] = true
+		}
+	}
+	out.Rules = []settings.BootRule{}
+	for _, r := range m.Rules {
+		if (r.Action == settings.ActionBoot || r.Action == settings.ActionDefault) && !kept[r.EntryID] {
+			dropped = append(dropped, fmt.Sprintf("rule %s: its menu entry was left out", r.Name))
+			continue
+		}
+		out.Rules = append(out.Rules, r)
+	}
 	return out, dropped
 }

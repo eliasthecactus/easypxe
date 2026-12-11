@@ -42,6 +42,12 @@ CREATE TABLE IF NOT EXISTS installs (
 	host TEXT NOT NULL DEFAULT '',
 	entry TEXT NOT NULL DEFAULT '',
 	firmware TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS installed (
+	mac TEXT PRIMARY KEY,
+	ts INTEGER NOT NULL,
+	host TEXT NOT NULL DEFAULT '',
+	entry TEXT NOT NULL DEFAULT ''
 );`
 
 func Open(path string) (*Store, error) {
@@ -236,4 +242,73 @@ func (s *Store) Installs(limit int) ([]Install, error) {
 		out = append(out, in)
 	}
 	return out, rows.Err()
+}
+
+// Installed is a PC that finished an automatic install; with "boot from
+// disk after the install" on, it boots from its disk until it is removed.
+type Installed struct {
+	MAC   string    `json:"mac"`
+	Time  time.Time `json:"time"`
+	Host  string    `json:"host,omitempty"`
+	Entry string    `json:"entry,omitempty"`
+}
+
+// MaxInstalled caps the installed table (the oldest go first).
+const MaxInstalled = 20000
+
+func (s *Store) SetInstalled(in Installed) error {
+	_, err := s.db.Exec(`INSERT INTO installed(mac, ts, host, entry) VALUES(?,?,?,?)
+		ON CONFLICT(mac) DO UPDATE SET ts=excluded.ts, host=excluded.host, entry=excluded.entry`,
+		in.MAC, in.Time.UnixMilli(), in.Host, in.Entry)
+	if err == nil {
+		_, _ = s.db.Exec(`DELETE FROM installed WHERE mac IN (SELECT mac FROM installed ORDER BY ts DESC LIMIT -1 OFFSET ?)`, MaxInstalled)
+	}
+	return err
+}
+
+// GetInstalled reports whether mac finished an install.
+func (s *Store) GetInstalled(mac string) (Installed, bool) {
+	var in Installed
+	var ts int64
+	err := s.db.QueryRow(`SELECT mac, ts, host, entry FROM installed WHERE mac = ?`, mac).Scan(&in.MAC, &ts, &in.Host, &in.Entry)
+	if err != nil {
+		return Installed{}, false
+	}
+	in.Time = time.UnixMilli(ts)
+	return in, true
+}
+
+// ListInstalled returns the installed PCs, newest first.
+func (s *Store) ListInstalled() ([]Installed, error) {
+	rows, err := s.db.Query(`SELECT mac, ts, host, entry FROM installed ORDER BY ts DESC LIMIT ?`, MaxInstalled)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Installed{}
+	for rows.Next() {
+		var in Installed
+		var ts int64
+		if err := rows.Scan(&in.MAC, &ts, &in.Host, &in.Entry); err != nil {
+			return nil, err
+		}
+		in.Time = time.UnixMilli(ts)
+		out = append(out, in)
+	}
+	return out, rows.Err()
+}
+
+// DeleteInstalled removes mac ("" = all); it reports whether a row went.
+func (s *Store) DeleteInstalled(mac string) (int64, error) {
+	var res sql.Result
+	var err error
+	if mac == "" {
+		res, err = s.db.Exec(`DELETE FROM installed`)
+	} else {
+		res, err = s.db.Exec(`DELETE FROM installed WHERE mac = ?`, mac)
+	}
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
 }

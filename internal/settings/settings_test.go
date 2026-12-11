@@ -1,6 +1,9 @@
 package settings
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+)
 
 func TestDefaultsValid(t *testing.T) {
 	d := Defaults()
@@ -62,5 +65,18 @@ func TestMenuValidation(t *testing.T) {
 	m.Entries[0].Label = "two\nlines"
 	if err := m.Validate(); err == nil {
 		t.Error("multi-line label accepted")
+	}
+}
+
+func TestMenuLocalAfterInstallDefault(t *testing.T) {
+	var m Menu
+	if err := json.Unmarshal([]byte(`{"title":"x","entries":[]}`), &m); err != nil || !m.LocalAfterInstall {
+		t.Fatalf("missing key: %v %v", m.LocalAfterInstall, err)
+	}
+	if err := json.Unmarshal([]byte(`{"localAfterInstall":false}`), &m); err != nil || m.LocalAfterInstall {
+		t.Fatalf("explicit false: %v %v", m.LocalAfterInstall, err)
+	}
+	if m.Title != "x" {
+		t.Fatalf("decoding onto a value must keep other fields, got %q", m.Title)
 	}
 }

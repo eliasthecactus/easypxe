@@ -1,0 +1,3483 @@
+{
+"_source":"Derived from https://github.com/cschneegans/unattend-generator (resource/*.json), Copyright (c) 2024-2025 Christoph Schneegans, MIT License. See THIRD_PARTY.md.",
+"locales":[
+{
+"id":"ar-AE",
+"name":"Arabic (United Arab Emirates)",
+"lcid":"3801",
+"kb":"00000401",
+"geo":"224"
+},
+{
+"id":"ar-BH",
+"name":"Arabic (Bahrain)",
+"lcid":"3c01",
+"kb":"00000401",
+"geo":"17"
+},
+{
+"id":"ar-DZ",
+"name":"Arabic (Algeria)",
+"lcid":"1401",
+"kb":"00000401",
+"geo":"4"
+},
+{
+"id":"ar-EG",
+"name":"Arabic (Egypt)",
+"lcid":"0c01",
+"kb":"00000401",
+"geo":"67"
+},
+{
+"id":"ar-IQ",
+"name":"Arabic (Iraq)",
+"lcid":"0801",
+"kb":"00000401",
+"geo":"121"
+},
+{
+"id":"ar-JO",
+"name":"Arabic (Jordan)",
+"lcid":"2c01",
+"kb":"00000401",
+"geo":"126"
+},
+{
+"id":"ar-KW",
+"name":"Arabic (Kuwait)",
+"lcid":"3401",
+"kb":"00000401",
+"geo":"136"
+},
+{
+"id":"ar-LB",
+"name":"Arabic (Lebanon)",
+"lcid":"3001",
+"kb":"00000401",
+"geo":"139"
+},
+{
+"id":"ar-LY",
+"name":"Arabic (Libya)",
+"lcid":"1001",
+"kb":"00000401",
+"geo":"148"
+},
+{
+"id":"ar-MA",
+"name":"Arabic (Morocco)",
+"lcid":"1801",
+"kb":"00000401",
+"geo":"159"
+},
+{
+"id":"ar-OM",
+"name":"Arabic (Oman)",
+"lcid":"2001",
+"kb":"00000401",
+"geo":"164"
+},
+{
+"id":"ar-QA",
+"name":"Arabic (Qatar)",
+"lcid":"4001",
+"kb":"00000401",
+"geo":"197"
+},
+{
+"id":"ar-SA",
+"name":"Arabic (Saudi Arabia)",
+"lcid":"0401",
+"kb":"00000401",
+"geo":"205"
+},
+{
+"id":"ar-SY",
+"name":"Arabic (Syria)",
+"lcid":"2801",
+"kb":"00000401",
+"geo":"222"
+},
+{
+"id":"ar-TN",
+"name":"Arabic (Tunisia)",
+"lcid":"1c01",
+"kb":"00000401",
+"geo":"234"
+},
+{
+"id":"ar-YE",
+"name":"Arabic (Yemen)",
+"lcid":"2401",
+"kb":"00000401",
+"geo":"261"
+},
+{
+"id":"as-IN",
+"name":"Assamese (India)",
+"lcid":"044d",
+"kb":"0000044d",
+"geo":"113"
+},
+{
+"id":"az-Cyrl",
+"name":"Azerbaijani (Cyrillic)",
+"lcid":"742c",
+"kb":"0000042c",
+"geo":""
+},
+{
+"id":"az-Cyrl-AZ",
+"name":"Azerbaijani (Cyrillic, Azerbaijan)",
+"lcid":"082c",
+"kb":"0000082c",
+"geo":"5"
+},
+{
+"id":"az-Latn",
+"name":"Azerbaijani (Latin)",
+"lcid":"782c",
+"kb":"0000042c",
+"geo":""
+},
+{
+"id":"az-Latn-AZ",
+"name":"Azerbaijani (Latin, Azerbaijan)",
+"lcid":"042c",
+"kb":"0000042c",
+"geo":"5"
+},
+{
+"id":"ba-RU",
+"name":"Bashkir (Russia)",
+"lcid":"046d",
+"kb":"0000046d",
+"geo":"203"
+},
+{
+"id":"be-BY",
+"name":"Belarusian (Belarus)",
+"lcid":"0423",
+"kb":"00000423",
+"geo":"29"
+},
+{
+"id":"bg-BG",
+"name":"Bulgarian (Bulgaria)",
+"lcid":"0402",
+"kb":"00000402",
+"geo":"35"
+},
+{
+"id":"bn-BD",
+"name":"Bangla (Bangladesh)",
+"lcid":"0845",
+"kb":"00000445",
+"geo":"23"
+},
+{
+"id":"bn-IN",
+"name":"Bangla (India)",
+"lcid":"0445",
+"kb":"00000445",
+"geo":"113"
+},
+{
+"id":"bo-CN",
+"name":"Tibetan (China)",
+"lcid":"0451",
+"kb":"00000451",
+"geo":"45"
+},
+{
+"id":"bs-Cyrl-BA",
+"name":"Bosnian (Cyrillic, Bosnia & Herzegovina)",
+"lcid":"201a",
+"kb":"0000201a",
+"geo":"25"
+},
+{
+"id":"cs-CZ",
+"name":"Czech (Czechia)",
+"lcid":"0405",
+"kb":"00000405",
+"geo":"75"
+},
+{
+"id":"cy-GB",
+"name":"Welsh (United Kingdom)",
+"lcid":"0452",
+"kb":"00000452",
+"geo":"242"
+},
+{
+"id":"da-DK",
+"name":"Danish (Denmark)",
+"lcid":"0406",
+"kb":"00000406",
+"geo":"61"
+},
+{
+"id":"de-AT",
+"name":"German (Austria)",
+"lcid":"0c07",
+"kb":"00000407",
+"geo":"14"
+},
+{
+"id":"de-CH",
+"name":"German (Switzerland)",
+"lcid":"0807",
+"kb":"00000807",
+"geo":"223"
+},
+{
+"id":"de-DE",
+"name":"German (Germany)",
+"lcid":"0407",
+"kb":"00000407",
+"geo":"94"
+},
+{
+"id":"de-LI",
+"name":"German (Liechtenstein)",
+"lcid":"1407",
+"kb":"00000407",
+"geo":"145"
+},
+{
+"id":"de-LU",
+"name":"German (Luxembourg)",
+"lcid":"1007",
+"kb":"00000407",
+"geo":"147"
+},
+{
+"id":"dv-MV",
+"name":"Divehi (Maldives)",
+"lcid":"0465",
+"kb":"00000465",
+"geo":"165"
+},
+{
+"id":"dz-BT",
+"name":"Dzongkha (Bhutan)",
+"lcid":"0c51",
+"kb":"00000c51",
+"geo":"34"
+},
+{
+"id":"el-GR",
+"name":"Greek (Greece)",
+"lcid":"0408",
+"kb":"00000408",
+"geo":"98"
+},
+{
+"id":"en-AU",
+"name":"English (Australia)",
+"lcid":"0c09",
+"kb":"00000409",
+"geo":"12"
+},
+{
+"id":"en-BZ",
+"name":"English (Belize)",
+"lcid":"2809",
+"kb":"00000409",
+"geo":"24"
+},
+{
+"id":"en-CA",
+"name":"English (Canada)",
+"lcid":"1009",
+"kb":"00001009",
+"geo":"39"
+},
+{
+"id":"en-GB",
+"name":"English (United Kingdom)",
+"lcid":"0809",
+"kb":"00000809",
+"geo":"242"
+},
+{
+"id":"en-HK",
+"name":"English (Hong Kong SAR)",
+"lcid":"3c09",
+"kb":"00000409",
+"geo":"104"
+},
+{
+"id":"en-IE",
+"name":"English (Ireland)",
+"lcid":"1809",
+"kb":"00001809",
+"geo":"68"
+},
+{
+"id":"en-IN",
+"name":"English (India)",
+"lcid":"4009",
+"kb":"00004009",
+"geo":"113"
+},
+{
+"id":"en-JM",
+"name":"English (Jamaica)",
+"lcid":"2009",
+"kb":"00000409",
+"geo":"124"
+},
+{
+"id":"en-MY",
+"name":"English (Malaysia)",
+"lcid":"4409",
+"kb":"00000409",
+"geo":"167"
+},
+{
+"id":"en-NZ",
+"name":"English (New Zealand)",
+"lcid":"1409",
+"kb":"00001409",
+"geo":"183"
+},
+{
+"id":"en-PH",
+"name":"English (Philippines)",
+"lcid":"3409",
+"kb":"00000409",
+"geo":"201"
+},
+{
+"id":"en-SG",
+"name":"English (Singapore)",
+"lcid":"4809",
+"kb":"00000409",
+"geo":"215"
+},
+{
+"id":"en-TT",
+"name":"English (Trinidad & Tobago)",
+"lcid":"2c09",
+"kb":"00000409",
+"geo":"225"
+},
+{
+"id":"en-US",
+"name":"English (United States)",
+"lcid":"0409",
+"kb":"00000409",
+"geo":"244"
+},
+{
+"id":"en-ZA",
+"name":"English (South Africa)",
+"lcid":"1c09",
+"kb":"00000409",
+"geo":"209"
+},
+{
+"id":"en-ZW",
+"name":"English (Zimbabwe)",
+"lcid":"3009",
+"kb":"00000409",
+"geo":"264"
+},
+{
+"id":"es-419",
+"name":"Spanish (Latin America)",
+"lcid":"580a",
+"kb":"0000040a",
+"geo":""
+},
+{
+"id":"es-AR",
+"name":"Spanish (Argentina)",
+"lcid":"2c0a",
+"kb":"0000040a",
+"geo":"11"
+},
+{
+"id":"es-BO",
+"name":"Spanish (Bolivia)",
+"lcid":"400a",
+"kb":"0000040a",
+"geo":"26"
+},
+{
+"id":"es-CL",
+"name":"Spanish (Chile)",
+"lcid":"340a",
+"kb":"0000040a",
+"geo":"46"
+},
+{
+"id":"es-CO",
+"name":"Spanish (Colombia)",
+"lcid":"240a",
+"kb":"0000040a",
+"geo":"51"
+},
+{
+"id":"es-CR",
+"name":"Spanish (Costa Rica)",
+"lcid":"140a",
+"kb":"0000040a",
+"geo":"54"
+},
+{
+"id":"es-CU",
+"name":"Spanish (Cuba)",
+"lcid":"5c0a",
+"kb":"0000040a",
+"geo":"56"
+},
+{
+"id":"es-DO",
+"name":"Spanish (Dominican Republic)",
+"lcid":"1c0a",
+"kb":"0000040a",
+"geo":"65"
+},
+{
+"id":"es-EC",
+"name":"Spanish (Ecuador)",
+"lcid":"300a",
+"kb":"0000040a",
+"geo":"66"
+},
+{
+"id":"es-ES",
+"name":"Spanish (Spain)",
+"lcid":"0c0a",
+"kb":"0000040a",
+"geo":"217"
+},
+{
+"id":"es-GT",
+"name":"Spanish (Guatemala)",
+"lcid":"100a",
+"kb":"0000040a",
+"geo":"99"
+},
+{
+"id":"es-HN",
+"name":"Spanish (Honduras)",
+"lcid":"480a",
+"kb":"0000040a",
+"geo":"106"
+},
+{
+"id":"es-MX",
+"name":"Spanish (Mexico)",
+"lcid":"080a",
+"kb":"0000080a",
+"geo":"166"
+},
+{
+"id":"es-NI",
+"name":"Spanish (Nicaragua)",
+"lcid":"4c0a",
+"kb":"0000040a",
+"geo":"182"
+},
+{
+"id":"es-PA",
+"name":"Spanish (Panama)",
+"lcid":"180a",
+"kb":"0000040a",
+"geo":"192"
+},
+{
+"id":"es-PE",
+"name":"Spanish (Peru)",
+"lcid":"280a",
+"kb":"0000040a",
+"geo":"187"
+},
+{
+"id":"es-PR",
+"name":"Spanish (Puerto Rico)",
+"lcid":"500a",
+"kb":"0000040a",
+"geo":"202"
+},
+{
+"id":"es-PY",
+"name":"Spanish (Paraguay)",
+"lcid":"3c0a",
+"kb":"0000040a",
+"geo":"185"
+},
+{
+"id":"es-SV",
+"name":"Spanish (El Salvador)",
+"lcid":"440a",
+"kb":"0000040a",
+"geo":"72"
+},
+{
+"id":"es-US",
+"name":"Spanish (United States)",
+"lcid":"540a",
+"kb":"0000040a",
+"geo":"244"
+},
+{
+"id":"es-UY",
+"name":"Spanish (Uruguay)",
+"lcid":"380a",
+"kb":"0000040a",
+"geo":"246"
+},
+{
+"id":"es-VE",
+"name":"Spanish (Venezuela)",
+"lcid":"200a",
+"kb":"0000040a",
+"geo":"249"
+},
+{
+"id":"et-EE",
+"name":"Estonian (Estonia)",
+"lcid":"0425",
+"kb":"00000425",
+"geo":"70"
+},
+{
+"id":"fa-IR",
+"name":"Persian (Iran)",
+"lcid":"0429",
+"kb":"00000429",
+"geo":"116"
+},
+{
+"id":"fi-FI",
+"name":"Finnish (Finland)",
+"lcid":"040b",
+"kb":"0000040b",
+"geo":"77"
+},
+{
+"id":"fo-FO",
+"name":"Faroese (Faroe Islands)",
+"lcid":"0438",
+"kb":"00000438",
+"geo":"81"
+},
+{
+"id":"fr-BE",
+"name":"French (Belgium)",
+"lcid":"080c",
+"kb":"0000080c",
+"geo":"21"
+},
+{
+"id":"fr-CA",
+"name":"French (Canada)",
+"lcid":"0c0c",
+"kb":"00000c0c",
+"geo":"39"
+},
+{
+"id":"fr-CD",
+"name":"French (Congo [DRC])",
+"lcid":"240c",
+"kb":"0000040c",
+"geo":"44"
+},
+{
+"id":"fr-CH",
+"name":"French (Switzerland)",
+"lcid":"100c",
+"kb":"0000100c",
+"geo":"223"
+},
+{
+"id":"fr-CI",
+"name":"French (Côte d’Ivoire)",
+"lcid":"300c",
+"kb":"0000040c",
+"geo":"119"
+},
+{
+"id":"fr-CM",
+"name":"French (Cameroon)",
+"lcid":"2c0c",
+"kb":"0000040c",
+"geo":"49"
+},
+{
+"id":"fr-FR",
+"name":"French (France)",
+"lcid":"040c",
+"kb":"0000040c",
+"geo":"84"
+},
+{
+"id":"fr-HT",
+"name":"French (Haiti)",
+"lcid":"3c0c",
+"kb":"0000040c",
+"geo":"103"
+},
+{
+"id":"fr-LU",
+"name":"French (Luxembourg)",
+"lcid":"140c",
+"kb":"0000040c",
+"geo":"147"
+},
+{
+"id":"fr-MA",
+"name":"French (Morocco)",
+"lcid":"380c",
+"kb":"0000040c",
+"geo":"159"
+},
+{
+"id":"fr-MC",
+"name":"French (Monaco)",
+"lcid":"180c",
+"kb":"0000040c",
+"geo":"158"
+},
+{
+"id":"fr-ML",
+"name":"French (Mali)",
+"lcid":"340c",
+"kb":"0000040c",
+"geo":"157"
+},
+{
+"id":"fr-RE",
+"name":"French (Réunion)",
+"lcid":"200c",
+"kb":"0000040c",
+"geo":"198"
+},
+{
+"id":"fr-SN",
+"name":"French (Senegal)",
+"lcid":"280c",
+"kb":"0000040c",
+"geo":"210"
+},
+{
+"id":"gn-PY",
+"name":"Guarani (Paraguay)",
+"lcid":"0474",
+"kb":"00000474",
+"geo":"185"
+},
+{
+"id":"gu-IN",
+"name":"Gujarati (India)",
+"lcid":"0447",
+"kb":"00000447",
+"geo":"113"
+},
+{
+"id":"haw-US",
+"name":"Hawaiian (United States)",
+"lcid":"0475",
+"kb":"00000475",
+"geo":"244"
+},
+{
+"id":"he-IL",
+"name":"Hebrew (Israel)",
+"lcid":"040d",
+"kb":"0000040d",
+"geo":"117"
+},
+{
+"id":"hi-IN",
+"name":"Hindi (India)",
+"lcid":"0439",
+"kb":"00000439",
+"geo":"113"
+},
+{
+"id":"hr-BA",
+"name":"Croatian (Bosnia & Herzegovina)",
+"lcid":"101a",
+"kb":"0000041a",
+"geo":"25"
+},
+{
+"id":"hr-HR",
+"name":"Croatian (Croatia)",
+"lcid":"041a",
+"kb":"0000041a",
+"geo":"108"
+},
+{
+"id":"hsb-DE",
+"name":"Upper Sorbian (Germany)",
+"lcid":"042e",
+"kb":"0000042e",
+"geo":"94"
+},
+{
+"id":"hu-HU",
+"name":"Hungarian (Hungary)",
+"lcid":"040e",
+"kb":"0000040e",
+"geo":"109"
+},
+{
+"id":"hy-AM",
+"name":"Armenian (Armenia)",
+"lcid":"042b",
+"kb":"0000042b",
+"geo":"7"
+},
+{
+"id":"ig-NG",
+"name":"Igbo (Nigeria)",
+"lcid":"0470",
+"kb":"00000470",
+"geo":"175"
+},
+{
+"id":"is-IS",
+"name":"Icelandic (Iceland)",
+"lcid":"040f",
+"kb":"0000040f",
+"geo":"110"
+},
+{
+"id":"it-CH",
+"name":"Italian (Switzerland)",
+"lcid":"0810",
+"kb":"00000410",
+"geo":"223"
+},
+{
+"id":"it-IT",
+"name":"Italian (Italy)",
+"lcid":"0410",
+"kb":"00000410",
+"geo":"118"
+},
+{
+"id":"iu-Latn-CA",
+"name":"Inuktitut (Latin, Canada)",
+"lcid":"085d",
+"kb":"0000085d",
+"geo":"39"
+},
+{
+"id":"ja-JP",
+"name":"Japanese (Japan)",
+"lcid":"0411",
+"kb":"00000411",
+"geo":"122"
+},
+{
+"id":"ka-GE",
+"name":"Georgian (Georgia)",
+"lcid":"0437",
+"kb":"00000437",
+"geo":"88"
+},
+{
+"id":"kk-KZ",
+"name":"Kazakh (Kazakhstan)",
+"lcid":"043f",
+"kb":"0000043f",
+"geo":"137"
+},
+{
+"id":"kl-GL",
+"name":"Kalaallisut (Greenland)",
+"lcid":"046f",
+"kb":"0000046f",
+"geo":"93"
+},
+{
+"id":"km-KH",
+"name":"Khmer (Cambodia)",
+"lcid":"0453",
+"kb":"00000453",
+"geo":"40"
+},
+{
+"id":"kn-IN",
+"name":"Kannada (India)",
+"lcid":"044b",
+"kb":"0000044b",
+"geo":"113"
+},
+{
+"id":"ko-KR",
+"name":"Korean (Korea)",
+"lcid":"0412",
+"kb":"00000412",
+"geo":"134"
+},
+{
+"id":"ky-KG",
+"name":"Kyrgyz (Kyrgyzstan)",
+"lcid":"0440",
+"kb":"00000440",
+"geo":"130"
+},
+{
+"id":"lb-LU",
+"name":"Luxembourgish (Luxembourg)",
+"lcid":"046e",
+"kb":"0000046e",
+"geo":"147"
+},
+{
+"id":"lo-LA",
+"name":"Lao (Laos)",
+"lcid":"0454",
+"kb":"00000454",
+"geo":"138"
+},
+{
+"id":"lt-LT",
+"name":"Lithuanian (Lithuania)",
+"lcid":"0427",
+"kb":"00000427",
+"geo":"141"
+},
+{
+"id":"lv-LV",
+"name":"Latvian (Latvia)",
+"lcid":"0426",
+"kb":"00000426",
+"geo":"140"
+},
+{
+"id":"mi-NZ",
+"name":"Maori (New Zealand)",
+"lcid":"0481",
+"kb":"00000481",
+"geo":"183"
+},
+{
+"id":"mk-MK",
+"name":"Macedonian (North Macedonia)",
+"lcid":"042f",
+"kb":"0000042f",
+"geo":"19618"
+},
+{
+"id":"ml-IN",
+"name":"Malayalam (India)",
+"lcid":"044c",
+"kb":"0000044c",
+"geo":"113"
+},
+{
+"id":"mn-MN",
+"name":"Mongolian (Mongolia)",
+"lcid":"0450",
+"kb":"00000450",
+"geo":"154"
+},
+{
+"id":"mn-Mong",
+"name":"Mongolian (Mongolian)",
+"lcid":"7c50",
+"kb":"00000450",
+"geo":""
+},
+{
+"id":"mn-Mong-CN",
+"name":"Mongolian (Mongolian, China)",
+"lcid":"0850",
+"kb":"00000850",
+"geo":"45"
+},
+{
+"id":"mr-IN",
+"name":"Marathi (India)",
+"lcid":"044e",
+"kb":"0000044e",
+"geo":"113"
+},
+{
+"id":"mt-MT",
+"name":"Maltese (Malta)",
+"lcid":"043a",
+"kb":"0000043a",
+"geo":"163"
+},
+{
+"id":"nb-NO",
+"name":"Norwegian Bokmål (Norway)",
+"lcid":"0414",
+"kb":"00000414",
+"geo":"177"
+},
+{
+"id":"ne-IN",
+"name":"Nepali (India)",
+"lcid":"0861",
+"kb":"00000461",
+"geo":"113"
+},
+{
+"id":"ne-NP",
+"name":"Nepali (Nepal)",
+"lcid":"0461",
+"kb":"00000461",
+"geo":"178"
+},
+{
+"id":"nl-BE",
+"name":"Dutch (Belgium)",
+"lcid":"0813",
+"kb":"00000813",
+"geo":"21"
+},
+{
+"id":"nl-NL",
+"name":"Dutch (Netherlands)",
+"lcid":"0413",
+"kb":"00000413",
+"geo":"176"
+},
+{
+"id":"nso-ZA",
+"name":"Sesotho sa Leboa (South Africa)",
+"lcid":"046c",
+"kb":"0000046c",
+"geo":"209"
+},
+{
+"id":"or-IN",
+"name":"Odia (India)",
+"lcid":"0448",
+"kb":"00000448",
+"geo":"113"
+},
+{
+"id":"pa-Arab",
+"name":"Punjabi (Arabic)",
+"lcid":"7c46",
+"kb":"00000446",
+"geo":""
+},
+{
+"id":"pl-PL",
+"name":"Polish (Poland)",
+"lcid":"0415",
+"kb":"00000415",
+"geo":"191"
+},
+{
+"id":"ps-AF",
+"name":"Pashto (Afghanistan)",
+"lcid":"0463",
+"kb":"00000463",
+"geo":"3"
+},
+{
+"id":"pt-BR",
+"name":"Portuguese (Brazil)",
+"lcid":"0416",
+"kb":"00000416",
+"geo":"32"
+},
+{
+"id":"pt-PT",
+"name":"Portuguese (Portugal)",
+"lcid":"0816",
+"kb":"00000816",
+"geo":"193"
+},
+{
+"id":"ro-MD",
+"name":"Romanian (Moldova)",
+"lcid":"0818",
+"kb":"00000418",
+"geo":"152"
+},
+{
+"id":"ro-RO",
+"name":"Romanian (Romania)",
+"lcid":"0418",
+"kb":"00000418",
+"geo":"200"
+},
+{
+"id":"ru-MD",
+"name":"Russian (Moldova)",
+"lcid":"0819",
+"kb":"00000419",
+"geo":"152"
+},
+{
+"id":"ru-RU",
+"name":"Russian (Russia)",
+"lcid":"0419",
+"kb":"00000419",
+"geo":"203"
+},
+{
+"id":"sah-RU",
+"name":"Sakha (Russia)",
+"lcid":"0485",
+"kb":"00000485",
+"geo":"203"
+},
+{
+"id":"se-FI",
+"name":"Northern Sami (Finland)",
+"lcid":"0c3b",
+"kb":"0000043b",
+"geo":"77"
+},
+{
+"id":"se-NO",
+"name":"Northern Sami (Norway)",
+"lcid":"043b",
+"kb":"0000043b",
+"geo":"177"
+},
+{
+"id":"se-SE",
+"name":"Northern Sami (Sweden)",
+"lcid":"083b",
+"kb":"0000083b",
+"geo":"221"
+},
+{
+"id":"si-LK",
+"name":"Sinhala (Sri Lanka)",
+"lcid":"045b",
+"kb":"0000045b",
+"geo":"42"
+},
+{
+"id":"sk-SK",
+"name":"Slovak (Slovakia)",
+"lcid":"041b",
+"kb":"0000041b",
+"geo":"143"
+},
+{
+"id":"sl-SI",
+"name":"Slovenian (Slovenia)",
+"lcid":"0424",
+"kb":"00000424",
+"geo":"212"
+},
+{
+"id":"sq-AL",
+"name":"Albanian (Albania)",
+"lcid":"041c",
+"kb":"0000041c",
+"geo":"6"
+},
+{
+"id":"sv-FI",
+"name":"Swedish (Finland)",
+"lcid":"081d",
+"kb":"0000041d",
+"geo":"77"
+},
+{
+"id":"sv-SE",
+"name":"Swedish (Sweden)",
+"lcid":"041d",
+"kb":"0000041d",
+"geo":"221"
+},
+{
+"id":"syr-SY",
+"name":"Syriac (Syria)",
+"lcid":"045a",
+"kb":"0000045a",
+"geo":"222"
+},
+{
+"id":"ta-IN",
+"name":"Tamil (India)",
+"lcid":"0449",
+"kb":"00000449",
+"geo":"113"
+},
+{
+"id":"ta-LK",
+"name":"Tamil (Sri Lanka)",
+"lcid":"0849",
+"kb":"00000449",
+"geo":"42"
+},
+{
+"id":"te-IN",
+"name":"Telugu (India)",
+"lcid":"044a",
+"kb":"0000044a",
+"geo":"113"
+},
+{
+"id":"th-TH",
+"name":"Thai (Thailand)",
+"lcid":"041e",
+"kb":"0000041e",
+"geo":"227"
+},
+{
+"id":"tk-TM",
+"name":"Turkmen (Turkmenistan)",
+"lcid":"0442",
+"kb":"00000442",
+"geo":"238"
+},
+{
+"id":"tn-BW",
+"name":"Setswana (Botswana)",
+"lcid":"0832",
+"kb":"00000432",
+"geo":"19"
+},
+{
+"id":"tn-ZA",
+"name":"Setswana (South Africa)",
+"lcid":"0432",
+"kb":"00000432",
+"geo":"209"
+},
+{
+"id":"tr-TR",
+"name":"Turkish (Turkey)",
+"lcid":"041f",
+"kb":"0000041f",
+"geo":"235"
+},
+{
+"id":"tt-RU",
+"name":"Tatar (Russia)",
+"lcid":"0444",
+"kb":"00000444",
+"geo":"203"
+},
+{
+"id":"ug-CN",
+"name":"Uyghur (China)",
+"lcid":"0480",
+"kb":"00000480",
+"geo":"45"
+},
+{
+"id":"uk-UA",
+"name":"Ukrainian (Ukraine)",
+"lcid":"0422",
+"kb":"00000422",
+"geo":"241"
+},
+{
+"id":"ur-IN",
+"name":"Urdu (India)",
+"lcid":"0820",
+"kb":"00000420",
+"geo":"113"
+},
+{
+"id":"ur-PK",
+"name":"Urdu (Pakistan)",
+"lcid":"0420",
+"kb":"00000420",
+"geo":"190"
+},
+{
+"id":"uz-Cyrl-UZ",
+"name":"Uzbek (Cyrillic, Uzbekistan)",
+"lcid":"0843",
+"kb":"00000843",
+"geo":"247"
+},
+{
+"id":"vi-VN",
+"name":"Vietnamese (Vietnam)",
+"lcid":"042a",
+"kb":"0000042a",
+"geo":"251"
+},
+{
+"id":"wo-SN",
+"name":"Wolof (Senegal)",
+"lcid":"0488",
+"kb":"00000488",
+"geo":"210"
+},
+{
+"id":"yo-NG",
+"name":"Yoruba (Nigeria)",
+"lcid":"046a",
+"kb":"0000046a",
+"geo":"175"
+}
+],
+"keyboards":[
+{
+"id":"00140c00",
+"name":"ADLaM"
+},
+{
+"id":"0000041c",
+"name":"Albanian"
+},
+{
+"id":"00000401",
+"name":"Arabic (101)"
+},
+{
+"id":"00010401",
+"name":"Arabic (102)"
+},
+{
+"id":"00020401",
+"name":"Arabic (102) AZERTY"
+},
+{
+"id":"0000042b",
+"name":"Armenian Eastern (Legacy)"
+},
+{
+"id":"0002042b",
+"name":"Armenian Phonetic"
+},
+{
+"id":"0003042b",
+"name":"Armenian Typewriter"
+},
+{
+"id":"0001042b",
+"name":"Armenian Western (Legacy)"
+},
+{
+"id":"0000044d",
+"name":"Assamese - INSCRIPT"
+},
+{
+"id":"0001042c",
+"name":"Azerbaijani (Standard)"
+},
+{
+"id":"0000082c",
+"name":"Azerbaijani Cyrillic"
+},
+{
+"id":"0000042c",
+"name":"Azerbaijani Latin"
+},
+{
+"id":"00000445",
+"name":"Bangla"
+},
+{
+"id":"00020445",
+"name":"Bangla - INSCRIPT"
+},
+{
+"id":"00010445",
+"name":"Bangla - INSCRIPT (Legacy)"
+},
+{
+"id":"0000046d",
+"name":"Bashkir"
+},
+{
+"id":"00000423",
+"name":"Belarusian"
+},
+{
+"id":"0001080c",
+"name":"Belgian (Comma)"
+},
+{
+"id":"00000813",
+"name":"Belgian (Period)"
+},
+{
+"id":"0000080c",
+"name":"Belgian French"
+},
+{
+"id":"0000201a",
+"name":"Bosnian (Cyrillic)"
+},
+{
+"id":"000b0c00",
+"name":"Buginese"
+},
+{
+"id":"00030402",
+"name":"Bulgarian"
+},
+{
+"id":"00010402",
+"name":"Bulgarian (Latin)"
+},
+{
+"id":"00040402",
+"name":"Bulgarian (Phonetic Traditional)"
+},
+{
+"id":"00020402",
+"name":"Bulgarian (Phonetic)"
+},
+{
+"id":"00000402",
+"name":"Bulgarian (Typewriter)"
+},
+{
+"id":"00001009",
+"name":"Canadian French"
+},
+{
+"id":"00000c0c",
+"name":"Canadian French (Legacy)"
+},
+{
+"id":"00011009",
+"name":"Canadian Multilingual Standard"
+},
+{
+"id":"0000085f",
+"name":"Central Atlas Tamazight"
+},
+{
+"id":"00000492",
+"name":"Central Kurdish"
+},
+{
+"id":"0000045c",
+"name":"Cherokee Nation"
+},
+{
+"id":"0001045c",
+"name":"Cherokee Phonetic"
+},
+{
+"id":"00000804",
+"name":"Chinese (Simplified) - US"
+},
+{
+"id":"00001004",
+"name":"Chinese (Simplified, Singapore) - US"
+},
+{
+"id":"00000404",
+"name":"Chinese (Traditional) - US"
+},
+{
+"id":"00000c04",
+"name":"Chinese (Traditional, Hong Kong S.A.R.) - US"
+},
+{
+"id":"00001404",
+"name":"Chinese (Traditional, Macao S.A.R.) - US"
+},
+{
+"id":"00060409",
+"name":"Colemak"
+},
+{
+"id":"00000405",
+"name":"Czech"
+},
+{
+"id":"00010405",
+"name":"Czech (QWERTY)"
+},
+{
+"id":"00020405",
+"name":"Czech Programmers"
+},
+{
+"id":"00000406",
+"name":"Danish"
+},
+{
+"id":"00000439",
+"name":"Devanagari - INSCRIPT"
+},
+{
+"id":"00000465",
+"name":"Divehi Phonetic"
+},
+{
+"id":"00010465",
+"name":"Divehi Typewriter"
+},
+{
+"id":"00000413",
+"name":"Dutch"
+},
+{
+"id":"00000c51",
+"name":"Dzongkha"
+},
+{
+"id":"00004009",
+"name":"English (India)"
+},
+{
+"id":"00000425",
+"name":"Estonian"
+},
+{
+"id":"00000438",
+"name":"Faeroese"
+},
+{
+"id":"0000040b",
+"name":"Finnish"
+},
+{
+"id":"0001083b",
+"name":"Finnish with Sami"
+},
+{
+"id":"0000040c",
+"name":"French (Legacy, AZERTY)"
+},
+{
+"id":"0001040c",
+"name":"French (Standard, AZERTY)"
+},
+{
+"id":"0002040c",
+"name":"French (Standard, BÉPO)"
+},
+{
+"id":"00120c00",
+"name":"Futhark"
+},
+{
+"id":"00020437",
+"name":"Georgian (Ergonomic)"
+},
+{
+"id":"00000437",
+"name":"Georgian (Legacy)"
+},
+{
+"id":"00030437",
+"name":"Georgian (MES)"
+},
+{
+"id":"00040437",
+"name":"Georgian (Old Alphabets)"
+},
+{
+"id":"00010437",
+"name":"Georgian (QWERTY)"
+},
+{
+"id":"00000407",
+"name":"German"
+},
+{
+"id":"00010407",
+"name":"German (IBM)"
+},
+{
+"id":"00020407",
+"name":"German Extended (E1)"
+},
+{
+"id":"00030407",
+"name":"German Extended (E2)"
+},
+{
+"id":"000c0c00",
+"name":"Gothic"
+},
+{
+"id":"00000408",
+"name":"Greek"
+},
+{
+"id":"00010408",
+"name":"Greek (220)"
+},
+{
+"id":"00030408",
+"name":"Greek (220) Latin"
+},
+{
+"id":"00020408",
+"name":"Greek (319)"
+},
+{
+"id":"00040408",
+"name":"Greek (319) Latin"
+},
+{
+"id":"00050408",
+"name":"Greek Latin"
+},
+{
+"id":"00060408",
+"name":"Greek Polytonic"
+},
+{
+"id":"0000046f",
+"name":"Greenlandic"
+},
+{
+"id":"00000474",
+"name":"Guarani"
+},
+{
+"id":"00000447",
+"name":"Gujarati"
+},
+{
+"id":"00000468",
+"name":"Hausa"
+},
+{
+"id":"00000475",
+"name":"Hawaiian"
+},
+{
+"id":"0000040d",
+"name":"Hebrew"
+},
+{
+"id":"0002040d",
+"name":"Hebrew (Standard)"
+},
+{
+"id":"0003040d",
+"name":"Hebrew (Standard, 2018)"
+},
+{
+"id":"00010439",
+"name":"Hindi Traditional"
+},
+{
+"id":"0000040e",
+"name":"Hungarian"
+},
+{
+"id":"0001040e",
+"name":"Hungarian 101-key"
+},
+{
+"id":"0000040f",
+"name":"Icelandic"
+},
+{
+"id":"00000470",
+"name":"Igbo"
+},
+{
+"id":"0000085d",
+"name":"Inuktitut - Latin"
+},
+{
+"id":"0001045d",
+"name":"Inuktitut - Naqittaut"
+},
+{
+"id":"00001809",
+"name":"Irish"
+},
+{
+"id":"00000410",
+"name":"Italian"
+},
+{
+"id":"00010410",
+"name":"Italian (142)"
+},
+{
+"id":"00000411",
+"name":"Japanese"
+},
+{
+"id":"00110c00",
+"name":"Javanese"
+},
+{
+"id":"0000044b",
+"name":"Kannada"
+},
+{
+"id":"0000043f",
+"name":"Kazakh"
+},
+{
+"id":"00000453",
+"name":"Khmer"
+},
+{
+"id":"00010453",
+"name":"Khmer (NIDA)"
+},
+{
+"id":"00000412",
+"name":"Korean"
+},
+{
+"id":"00000440",
+"name":"Kyrgyz Cyrillic"
+},
+{
+"id":"00000454",
+"name":"Lao"
+},
+{
+"id":"0000080a",
+"name":"Latin American"
+},
+{
+"id":"00000426",
+"name":"Latvian"
+},
+{
+"id":"00010426",
+"name":"Latvian (QWERTY)"
+},
+{
+"id":"00020426",
+"name":"Latvian (Standard)"
+},
+{
+"id":"00070c00",
+"name":"Lisu (Basic)"
+},
+{
+"id":"00080c00",
+"name":"Lisu (Standard)"
+},
+{
+"id":"00010427",
+"name":"Lithuanian"
+},
+{
+"id":"00000427",
+"name":"Lithuanian IBM"
+},
+{
+"id":"00020427",
+"name":"Lithuanian Standard"
+},
+{
+"id":"0000046e",
+"name":"Luxembourgish"
+},
+{
+"id":"0000042f",
+"name":"Macedonian (North Macedonia)"
+},
+{
+"id":"0001042f",
+"name":"Macedonian (North Macedonia) - Standard"
+},
+{
+"id":"0000044c",
+"name":"Malayalam"
+},
+{
+"id":"0000043a",
+"name":"Maltese 47-Key"
+},
+{
+"id":"0001043a",
+"name":"Maltese 48-Key"
+},
+{
+"id":"00000481",
+"name":"Maori"
+},
+{
+"id":"0000044e",
+"name":"Marathi"
+},
+{
+"id":"00000850",
+"name":"Mongolian (Mongolian Script)"
+},
+{
+"id":"00000450",
+"name":"Mongolian Cyrillic"
+},
+{
+"id":"00010c00",
+"name":"Myanmar (Phonetic order)"
+},
+{
+"id":"00130c00",
+"name":"Myanmar (Visual order)"
+},
+{
+"id":"00000461",
+"name":"Nepali"
+},
+{
+"id":"00020c00",
+"name":"New Tai Lue"
+},
+{
+"id":"00090c00",
+"name":"N’Ko"
+},
+{
+"id":"00000414",
+"name":"Norwegian"
+},
+{
+"id":"0000043b",
+"name":"Norwegian with Sami"
+},
+{
+"id":"00001409",
+"name":"NZ Aotearoa"
+},
+{
+"id":"00000448",
+"name":"Odia"
+},
+{
+"id":"00040c00",
+"name":"Ogham"
+},
+{
+"id":"000d0c00",
+"name":"Ol Chiki"
+},
+{
+"id":"000f0c00",
+"name":"Old Italic"
+},
+{
+"id":"00150c00",
+"name":"Osage"
+},
+{
+"id":"000e0c00",
+"name":"Osmanya"
+},
+{
+"id":"00000463",
+"name":"Pashto (Afghanistan)"
+},
+{
+"id":"00000429",
+"name":"Persian"
+},
+{
+"id":"00050429",
+"name":"Persian (Standard)"
+},
+{
+"id":"000a0c00",
+"name":"Phags-pa"
+},
+{
+"id":"00010415",
+"name":"Polish (214)"
+},
+{
+"id":"00000415",
+"name":"Polish (Programmers)"
+},
+{
+"id":"00000816",
+"name":"Portuguese"
+},
+{
+"id":"00000416",
+"name":"Portuguese (Brazil ABNT)"
+},
+{
+"id":"00010416",
+"name":"Portuguese (Brazil ABNT2)"
+},
+{
+"id":"00000446",
+"name":"Punjabi"
+},
+{
+"id":"00000418",
+"name":"Romanian (Legacy)"
+},
+{
+"id":"00020418",
+"name":"Romanian (Programmers)"
+},
+{
+"id":"00010418",
+"name":"Romanian (Standard)"
+},
+{
+"id":"00000419",
+"name":"Russian"
+},
+{
+"id":"00020419",
+"name":"Russian - Mnemonic"
+},
+{
+"id":"00010419",
+"name":"Russian (Typewriter)"
+},
+{
+"id":"00000485",
+"name":"Sakha"
+},
+{
+"id":"0002083b",
+"name":"Sami Extended Finland-Sweden"
+},
+{
+"id":"0001043b",
+"name":"Sami Extended Norway"
+},
+{
+"id":"00011809",
+"name":"Scottish Gaelic"
+},
+{
+"id":"00000c1a",
+"name":"Serbian (Cyrillic)"
+},
+{
+"id":"0000081a",
+"name":"Serbian (Latin)"
+},
+{
+"id":"0000046c",
+"name":"Sesotho sa Leboa"
+},
+{
+"id":"00000432",
+"name":"Setswana"
+},
+{
+"id":"0000045b",
+"name":"Sinhala"
+},
+{
+"id":"0001045b",
+"name":"Sinhala - Wij 9"
+},
+{
+"id":"0000041b",
+"name":"Slovak"
+},
+{
+"id":"0001041b",
+"name":"Slovak (QWERTY)"
+},
+{
+"id":"00000424",
+"name":"Slovenian"
+},
+{
+"id":"00100c00",
+"name":"Sora"
+},
+{
+"id":"0001042e",
+"name":"Sorbian Extended"
+},
+{
+"id":"0002042e",
+"name":"Sorbian Standard"
+},
+{
+"id":"0000042e",
+"name":"Sorbian Standard (Legacy)"
+},
+{
+"id":"0000040a",
+"name":"Spanish"
+},
+{
+"id":"0001040a",
+"name":"Spanish Variation"
+},
+{
+"id":"0000041a",
+"name":"Standard"
+},
+{
+"id":"0000041d",
+"name":"Swedish"
+},
+{
+"id":"0000083b",
+"name":"Swedish with Sami"
+},
+{
+"id":"0000100c",
+"name":"Swiss French"
+},
+{
+"id":"00000807",
+"name":"Swiss German"
+},
+{
+"id":"0000045a",
+"name":"Syriac"
+},
+{
+"id":"0001045a",
+"name":"Syriac Phonetic"
+},
+{
+"id":"00030c00",
+"name":"Tai Le"
+},
+{
+"id":"00000428",
+"name":"Tajik"
+},
+{
+"id":"00000449",
+"name":"Tamil"
+},
+{
+"id":"00020449",
+"name":"Tamil 99"
+},
+{
+"id":"00030449",
+"name":"Tamil Anjal"
+},
+{
+"id":"00010444",
+"name":"Tatar"
+},
+{
+"id":"00000444",
+"name":"Tatar (Legacy)"
+},
+{
+"id":"0000044a",
+"name":"Telugu"
+},
+{
+"id":"0000041e",
+"name":"Thai Kedmanee"
+},
+{
+"id":"0002041e",
+"name":"Thai Kedmanee (non-ShiftLock)"
+},
+{
+"id":"0001041e",
+"name":"Thai Pattachote"
+},
+{
+"id":"0003041e",
+"name":"Thai Pattachote (non-ShiftLock)"
+},
+{
+"id":"00000451",
+"name":"Tibetan (PRC)"
+},
+{
+"id":"00010451",
+"name":"Tibetan (PRC) - Updated"
+},
+{
+"id":"0000105f",
+"name":"Tifinagh (Basic)"
+},
+{
+"id":"0001105f",
+"name":"Tifinagh (Extended)"
+},
+{
+"id":"00010850",
+"name":"Traditional Mongolian (Standard)"
+},
+{
+"id":"0001041f",
+"name":"Turkish F"
+},
+{
+"id":"0000041f",
+"name":"Turkish Q"
+},
+{
+"id":"00000442",
+"name":"Turkmen"
+},
+{
+"id":"00000422",
+"name":"Ukrainian"
+},
+{
+"id":"00020422",
+"name":"Ukrainian (Enhanced)"
+},
+{
+"id":"00000809",
+"name":"United Kingdom"
+},
+{
+"id":"00000452",
+"name":"United Kingdom Extended"
+},
+{
+"id":"00010409",
+"name":"United States-Dvorak"
+},
+{
+"id":"00030409",
+"name":"United States-Dvorak for left hand"
+},
+{
+"id":"00040409",
+"name":"United States-Dvorak for right hand"
+},
+{
+"id":"00020409",
+"name":"United States-International"
+},
+{
+"id":"00000420",
+"name":"Urdu"
+},
+{
+"id":"00000409",
+"name":"US"
+},
+{
+"id":"00050409",
+"name":"US English Table for IBM Arabic 238_L"
+},
+{
+"id":"00010480",
+"name":"Uyghur"
+},
+{
+"id":"00000480",
+"name":"Uyghur (Legacy)"
+},
+{
+"id":"00000843",
+"name":"Uzbek Cyrillic"
+},
+{
+"id":"0000042a",
+"name":"Vietnamese"
+},
+{
+"id":"00000488",
+"name":"Wolof"
+},
+{
+"id":"0000046a",
+"name":"Yoruba"
+}
+],
+"timeZones":[
+{
+"id":"Dateline Standard Time",
+"name":"(UTC-12:00) International Date Line West"
+},
+{
+"id":"UTC-11",
+"name":"(UTC-11:00) Coordinated Universal Time-11"
+},
+{
+"id":"Aleutian Standard Time",
+"name":"(UTC-10:00) Aleutian Islands"
+},
+{
+"id":"Hawaiian Standard Time",
+"name":"(UTC-10:00) Hawaii"
+},
+{
+"id":"Marquesas Standard Time",
+"name":"(UTC-09:30) Marquesas Islands"
+},
+{
+"id":"Alaskan Standard Time",
+"name":"(UTC-09:00) Alaska"
+},
+{
+"id":"UTC-09",
+"name":"(UTC-09:00) Coordinated Universal Time-09"
+},
+{
+"id":"British Columbia Standard Time",
+"name":"(UTC-07:00) Pacific Time (British Columbia)"
+},
+{
+"id":"Pacific Standard Time (Mexico)",
+"name":"(UTC-08:00) Baja California"
+},
+{
+"id":"UTC-08",
+"name":"(UTC-08:00) Coordinated Universal Time-08"
+},
+{
+"id":"Pacific Standard Time",
+"name":"(UTC-08:00) Pacific Time (US & Canada)"
+},
+{
+"id":"Alberta Standard Time",
+"name":"(UTC-06:00) Mountain Time (Alberta)"
+},
+{
+"id":"US Mountain Standard Time",
+"name":"(UTC-07:00) Arizona"
+},
+{
+"id":"Mountain Standard Time (Mexico)",
+"name":"(UTC-07:00) La Paz, Mazatlan"
+},
+{
+"id":"Mountain Standard Time",
+"name":"(UTC-07:00) Mountain Time (US & Canada)"
+},
+{
+"id":"Yukon Standard Time",
+"name":"(UTC-07:00) Yukon"
+},
+{
+"id":"Manitoba Standard Time",
+"name":"(UTC-05:00) Manitoba"
+},
+{
+"id":"Central America Standard Time",
+"name":"(UTC-06:00) Central America"
+},
+{
+"id":"Central Standard Time",
+"name":"(UTC-06:00) Central Time (US & Canada)"
+},
+{
+"id":"Easter Island Standard Time",
+"name":"(UTC-06:00) Easter Island"
+},
+{
+"id":"Central Standard Time (Mexico)",
+"name":"(UTC-06:00) Guadalajara, Mexico City, Monterrey"
+},
+{
+"id":"Canada Central Standard Time",
+"name":"(UTC-06:00) Saskatchewan"
+},
+{
+"id":"SA Pacific Standard Time",
+"name":"(UTC-05:00) Bogota, Lima, Quito, Rio Branco"
+},
+{
+"id":"Eastern Standard Time (Mexico)",
+"name":"(UTC-05:00) Chetumal"
+},
+{
+"id":"Eastern Standard Time",
+"name":"(UTC-05:00) Eastern Time (US & Canada)"
+},
+{
+"id":"Haiti Standard Time",
+"name":"(UTC-05:00) Haiti"
+},
+{
+"id":"Cuba Standard Time",
+"name":"(UTC-05:00) Havana"
+},
+{
+"id":"US Eastern Standard Time",
+"name":"(UTC-05:00) Indiana (East)"
+},
+{
+"id":"Turks And Caicos Standard Time",
+"name":"(UTC-05:00) Turks and Caicos"
+},
+{
+"id":"Atlantic Standard Time",
+"name":"(UTC-04:00) Atlantic Time (Canada)"
+},
+{
+"id":"Venezuela Standard Time",
+"name":"(UTC-04:00) Caracas"
+},
+{
+"id":"Central Brazilian Standard Time",
+"name":"(UTC-04:00) Cuiaba"
+},
+{
+"id":"SA Western Standard Time",
+"name":"(UTC-04:00) Georgetown, La Paz, Manaus, San Juan"
+},
+{
+"id":"Pacific SA Standard Time",
+"name":"(UTC-04:00) Santiago"
+},
+{
+"id":"Newfoundland Standard Time",
+"name":"(UTC-03:30) Newfoundland"
+},
+{
+"id":"Tocantins Standard Time",
+"name":"(UTC-03:00) Araguaina"
+},
+{
+"id":"Paraguay Standard Time",
+"name":"(UTC-03:00) Asuncion"
+},
+{
+"id":"E. South America Standard Time",
+"name":"(UTC-03:00) Brasilia"
+},
+{
+"id":"SA Eastern Standard Time",
+"name":"(UTC-03:00) Cayenne, Fortaleza"
+},
+{
+"id":"Argentina Standard Time",
+"name":"(UTC-03:00) City of Buenos Aires"
+},
+{
+"id":"Montevideo Standard Time",
+"name":"(UTC-03:00) Montevideo"
+},
+{
+"id":"Magallanes Standard Time",
+"name":"(UTC-03:00) Punta Arenas"
+},
+{
+"id":"Saint Pierre Standard Time",
+"name":"(UTC-03:00) Saint Pierre and Miquelon"
+},
+{
+"id":"Bahia Standard Time",
+"name":"(UTC-03:00) Salvador"
+},
+{
+"id":"UTC-02",
+"name":"(UTC-02:00) Coordinated Universal Time-02"
+},
+{
+"id":"Greenland Standard Time",
+"name":"(UTC-02:00) Greenland"
+},
+{
+"id":"Mid-Atlantic Standard Time",
+"name":"(UTC-02:00) Mid-Atlantic - Old"
+},
+{
+"id":"Azores Standard Time",
+"name":"(UTC-01:00) Azores"
+},
+{
+"id":"Cape Verde Standard Time",
+"name":"(UTC-01:00) Cabo Verde Is."
+},
+{
+"id":"UTC",
+"name":"(UTC) Coordinated Universal Time"
+},
+{
+"id":"Morocco Standard Time",
+"name":"(UTC+00:00) Casablanca"
+},
+{
+"id":"GMT Standard Time",
+"name":"(UTC+00:00) Dublin, Edinburgh, Lisbon, London"
+},
+{
+"id":"Greenwich Standard Time",
+"name":"(UTC+00:00) Monrovia, Reykjavik"
+},
+{
+"id":"Sao Tome Standard Time",
+"name":"(UTC+00:00) Sao Tome"
+},
+{
+"id":"W. Europe Standard Time",
+"name":"(UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna"
+},
+{
+"id":"Central Europe Standard Time",
+"name":"(UTC+01:00) Belgrade, Bratislava, Budapest, Ljubljana, Prague"
+},
+{
+"id":"Romance Standard Time",
+"name":"(UTC+01:00) Brussels, Copenhagen, Madrid, Paris"
+},
+{
+"id":"Central European Standard Time",
+"name":"(UTC+01:00) Sarajevo, Skopje, Warsaw, Zagreb"
+},
+{
+"id":"W. Central Africa Standard Time",
+"name":"(UTC+01:00) West Central Africa"
+},
+{
+"id":"GTB Standard Time",
+"name":"(UTC+02:00) Athens, Bucharest"
+},
+{
+"id":"Middle East Standard Time",
+"name":"(UTC+02:00) Beirut"
+},
+{
+"id":"Egypt Standard Time",
+"name":"(UTC+02:00) Cairo"
+},
+{
+"id":"E. Europe Standard Time",
+"name":"(UTC+02:00) Chisinau"
+},
+{
+"id":"West Bank Standard Time",
+"name":"(UTC+02:00) Gaza, Hebron"
+},
+{
+"id":"South Africa Standard Time",
+"name":"(UTC+02:00) Harare, Pretoria"
+},
+{
+"id":"FLE Standard Time",
+"name":"(UTC+02:00) Helsinki, Kyiv, Riga, Sofia, Tallinn, Vilnius"
+},
+{
+"id":"Israel Standard Time",
+"name":"(UTC+02:00) Jerusalem"
+},
+{
+"id":"South Sudan Standard Time",
+"name":"(UTC+02:00) Juba"
+},
+{
+"id":"Kaliningrad Standard Time",
+"name":"(UTC+02:00) Kaliningrad"
+},
+{
+"id":"Sudan Standard Time",
+"name":"(UTC+02:00) Khartoum"
+},
+{
+"id":"Libya Standard Time",
+"name":"(UTC+02:00) Tripoli"
+},
+{
+"id":"Namibia Standard Time",
+"name":"(UTC+02:00) Windhoek"
+},
+{
+"id":"Jordan Standard Time",
+"name":"(UTC+03:00) Amman"
+},
+{
+"id":"Arabic Standard Time",
+"name":"(UTC+03:00) Baghdad"
+},
+{
+"id":"Syria Standard Time",
+"name":"(UTC+03:00) Damascus"
+},
+{
+"id":"Turkey Standard Time",
+"name":"(UTC+03:00) Istanbul"
+},
+{
+"id":"Arab Standard Time",
+"name":"(UTC+03:00) Kuwait, Riyadh"
+},
+{
+"id":"Belarus Standard Time",
+"name":"(UTC+03:00) Minsk"
+},
+{
+"id":"Russian Standard Time",
+"name":"(UTC+03:00) Moscow, St. Petersburg"
+},
+{
+"id":"E. Africa Standard Time",
+"name":"(UTC+03:00) Nairobi"
+},
+{
+"id":"Volgograd Standard Time",
+"name":"(UTC+03:00) Volgograd"
+},
+{
+"id":"Iran Standard Time",
+"name":"(UTC+03:30) Tehran"
+},
+{
+"id":"Arabian Standard Time",
+"name":"(UTC+04:00) Abu Dhabi, Muscat"
+},
+{
+"id":"Astrakhan Standard Time",
+"name":"(UTC+04:00) Astrakhan, Ulyanovsk"
+},
+{
+"id":"Azerbaijan Standard Time",
+"name":"(UTC+04:00) Baku"
+},
+{
+"id":"Russia Time Zone 3",
+"name":"(UTC+04:00) Izhevsk, Samara"
+},
+{
+"id":"Mauritius Standard Time",
+"name":"(UTC+04:00) Port Louis"
+},
+{
+"id":"Saratov Standard Time",
+"name":"(UTC+04:00) Saratov"
+},
+{
+"id":"Georgian Standard Time",
+"name":"(UTC+04:00) Tbilisi"
+},
+{
+"id":"Caucasus Standard Time",
+"name":"(UTC+04:00) Yerevan"
+},
+{
+"id":"Afghanistan Standard Time",
+"name":"(UTC+04:30) Kabul"
+},
+{
+"id":"West Asia Standard Time",
+"name":"(UTC+05:00) Ashgabat, Tashkent"
+},
+{
+"id":"Qyzylorda Standard Time",
+"name":"(UTC+05:00) Astana"
+},
+{
+"id":"Ekaterinburg Standard Time",
+"name":"(UTC+05:00) Ekaterinburg"
+},
+{
+"id":"Pakistan Standard Time",
+"name":"(UTC+05:00) Islamabad, Karachi"
+},
+{
+"id":"India Standard Time",
+"name":"(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi"
+},
+{
+"id":"Sri Lanka Standard Time",
+"name":"(UTC+05:30) Sri Jayawardenepura"
+},
+{
+"id":"Nepal Standard Time",
+"name":"(UTC+05:45) Kathmandu"
+},
+{
+"id":"Central Asia Standard Time",
+"name":"(UTC+06:00) Bishkek"
+},
+{
+"id":"Bangladesh Standard Time",
+"name":"(UTC+06:00) Dhaka"
+},
+{
+"id":"Omsk Standard Time",
+"name":"(UTC+06:00) Omsk"
+},
+{
+"id":"Myanmar Standard Time",
+"name":"(UTC+06:30) Yangon (Rangoon)"
+},
+{
+"id":"SE Asia Standard Time",
+"name":"(UTC+07:00) Bangkok, Hanoi, Jakarta"
+},
+{
+"id":"Altai Standard Time",
+"name":"(UTC+07:00) Barnaul, Gorno-Altaysk"
+},
+{
+"id":"W. Mongolia Standard Time",
+"name":"(UTC+07:00) Hovd"
+},
+{
+"id":"North Asia Standard Time",
+"name":"(UTC+07:00) Krasnoyarsk"
+},
+{
+"id":"N. Central Asia Standard Time",
+"name":"(UTC+07:00) Novosibirsk"
+},
+{
+"id":"Tomsk Standard Time",
+"name":"(UTC+07:00) Tomsk"
+},
+{
+"id":"China Standard Time",
+"name":"(UTC+08:00) Beijing, Chongqing, Hong Kong, Urumqi"
+},
+{
+"id":"North Asia East Standard Time",
+"name":"(UTC+08:00) Irkutsk"
+},
+{
+"id":"Singapore Standard Time",
+"name":"(UTC+08:00) Kuala Lumpur, Singapore"
+},
+{
+"id":"W. Australia Standard Time",
+"name":"(UTC+08:00) Perth"
+},
+{
+"id":"Taipei Standard Time",
+"name":"(UTC+08:00) Taipei"
+},
+{
+"id":"Ulaanbaatar Standard Time",
+"name":"(UTC+08:00) Ulaanbaatar"
+},
+{
+"id":"Aus Central W. Standard Time",
+"name":"(UTC+08:45) Eucla"
+},
+{
+"id":"Transbaikal Standard Time",
+"name":"(UTC+09:00) Chita"
+},
+{
+"id":"Tokyo Standard Time",
+"name":"(UTC+09:00) Osaka, Sapporo, Tokyo"
+},
+{
+"id":"North Korea Standard Time",
+"name":"(UTC+09:00) Pyongyang"
+},
+{
+"id":"Korea Standard Time",
+"name":"(UTC+09:00) Seoul"
+},
+{
+"id":"Yakutsk Standard Time",
+"name":"(UTC+09:00) Yakutsk"
+},
+{
+"id":"Cen. Australia Standard Time",
+"name":"(UTC+09:30) Adelaide"
+},
+{
+"id":"AUS Central Standard Time",
+"name":"(UTC+09:30) Darwin"
+},
+{
+"id":"E. Australia Standard Time",
+"name":"(UTC+10:00) Brisbane"
+},
+{
+"id":"AUS Eastern Standard Time",
+"name":"(UTC+10:00) Canberra, Melbourne, Sydney"
+},
+{
+"id":"West Pacific Standard Time",
+"name":"(UTC+10:00) Guam, Port Moresby"
+},
+{
+"id":"Tasmania Standard Time",
+"name":"(UTC+10:00) Hobart"
+},
+{
+"id":"Vladivostok Standard Time",
+"name":"(UTC+10:00) Vladivostok"
+},
+{
+"id":"Lord Howe Standard Time",
+"name":"(UTC+10:30) Lord Howe Island"
+},
+{
+"id":"Bougainville Standard Time",
+"name":"(UTC+11:00) Bougainville Island"
+},
+{
+"id":"Russia Time Zone 10",
+"name":"(UTC+11:00) Chokurdakh"
+},
+{
+"id":"Magadan Standard Time",
+"name":"(UTC+11:00) Magadan"
+},
+{
+"id":"Norfolk Standard Time",
+"name":"(UTC+11:00) Norfolk Island"
+},
+{
+"id":"Sakhalin Standard Time",
+"name":"(UTC+11:00) Sakhalin"
+},
+{
+"id":"Central Pacific Standard Time",
+"name":"(UTC+11:00) Solomon Is., New Caledonia"
+},
+{
+"id":"Russia Time Zone 11",
+"name":"(UTC+12:00) Anadyr, Petropavlovsk-Kamchatsky"
+},
+{
+"id":"New Zealand Standard Time",
+"name":"(UTC+12:00) Auckland, Wellington"
+},
+{
+"id":"UTC+12",
+"name":"(UTC+12:00) Coordinated Universal Time+12"
+},
+{
+"id":"Fiji Standard Time",
+"name":"(UTC+12:00) Fiji"
+},
+{
+"id":"Kamchatka Standard Time",
+"name":"(UTC+12:00) Petropavlovsk-Kamchatsky - Old"
+},
+{
+"id":"Chatham Islands Standard Time",
+"name":"(UTC+12:45) Chatham Islands"
+},
+{
+"id":"UTC+13",
+"name":"(UTC+13:00) Coordinated Universal Time+13"
+},
+{
+"id":"Tonga Standard Time",
+"name":"(UTC+13:00) Nuku'alofa"
+},
+{
+"id":"Samoa Standard Time",
+"name":"(UTC+13:00) Samoa"
+},
+{
+"id":"Line Islands Standard Time",
+"name":"(UTC+14:00) Kiritimati Island"
+}
+],
+"languages":[
+{
+"id":"ar-SA",
+"name":"Arabic"
+},
+{
+"id":"pt-BR",
+"name":"Brazilian Portuguese"
+},
+{
+"id":"bg-BG",
+"name":"Bulgarian"
+},
+{
+"id":"zh-CN",
+"name":"Chinese Simplified"
+},
+{
+"id":"zh-TW",
+"name":"Chinese Traditional"
+},
+{
+"id":"hr-HR",
+"name":"Croatian"
+},
+{
+"id":"cs-CZ",
+"name":"Czech"
+},
+{
+"id":"da-DK",
+"name":"Danish"
+},
+{
+"id":"nl-NL",
+"name":"Dutch"
+},
+{
+"id":"en-US",
+"name":"English"
+},
+{
+"id":"en-GB",
+"name":"English International"
+},
+{
+"id":"et-EE",
+"name":"Estonian"
+},
+{
+"id":"fi-FI",
+"name":"Finnish"
+},
+{
+"id":"fr-FR",
+"name":"French"
+},
+{
+"id":"fr-CA",
+"name":"French Canadian"
+},
+{
+"id":"de-DE",
+"name":"German"
+},
+{
+"id":"el-GR",
+"name":"Greek"
+},
+{
+"id":"he-IL",
+"name":"Hebrew"
+},
+{
+"id":"hu-HU",
+"name":"Hungarian"
+},
+{
+"id":"it-IT",
+"name":"Italian"
+},
+{
+"id":"ja-JP",
+"name":"Japanese"
+},
+{
+"id":"ko-KR",
+"name":"Korean"
+},
+{
+"id":"lv-LV",
+"name":"Latvian"
+},
+{
+"id":"lt-LT",
+"name":"Lithuanian"
+},
+{
+"id":"nb-NO",
+"name":"Norwegian"
+},
+{
+"id":"pl-PL",
+"name":"Polish"
+},
+{
+"id":"pt-PT",
+"name":"Portuguese"
+},
+{
+"id":"ro-RO",
+"name":"Romanian"
+},
+{
+"id":"ru-RU",
+"name":"Russian"
+},
+{
+"id":"sr-Latn-RS",
+"name":"Serbian Latin"
+},
+{
+"id":"sk-SK",
+"name":"Slovak"
+},
+{
+"id":"sl-SI",
+"name":"Slovenian"
+},
+{
+"id":"es-ES",
+"name":"Spanish"
+},
+{
+"id":"es-MX",
+"name":"Spanish (Mexico)"
+},
+{
+"id":"sv-SE",
+"name":"Swedish"
+},
+{
+"id":"th-TH",
+"name":"Thai"
+},
+{
+"id":"tr-TR",
+"name":"Turkish"
+},
+{
+"id":"uk-UA",
+"name":"Ukrainian"
+}
+],
+"apps":[
+{
+"id":"internet-explorer",
+"name":"Internet Explorer",
+"steps":[
+{
+"kind":"capability",
+"name":"Browser.InternetExplorer"
+}
+]
+},
+{
+"id":"windows-media-player-classic",
+"name":"Windows Media Player (classic)",
+"steps":[
+{
+"kind":"capability",
+"name":"Media.WindowsMediaPlayer"
+}
+]
+},
+{
+"id":"windows-media-player-modern",
+"name":"Windows Media Player (modern)",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.ZuneMusic"
+}
+]
+},
+{
+"id":"media-features",
+"name":"Media Features",
+"steps":[
+{
+"kind":"feature",
+"name":"MediaPlayback"
+}
+]
+},
+{
+"id":"wordpad",
+"name":"WordPad",
+"steps":[
+{
+"kind":"capability",
+"name":"Microsoft.Windows.WordPad"
+}
+]
+},
+{
+"id":"notepad-classic",
+"name":"Notepad (classic)",
+"steps":[
+{
+"kind":"capability",
+"name":"Microsoft.Windows.Notepad"
+},
+{
+"kind":"capability",
+"name":"Microsoft.Windows.Notepad.System"
+}
+]
+},
+{
+"id":"notepad-modern",
+"name":"Notepad (modern)",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsNotepad"
+}
+]
+},
+{
+"id":"steps-recorder",
+"name":"Steps Recorder",
+"steps":[
+{
+"kind":"capability",
+"name":"App.StepsRecorder"
+}
+]
+},
+{
+"id":"paint",
+"name":"Paint",
+"steps":[
+{
+"kind":"capability",
+"name":"Microsoft.Windows.MSPaint"
+},
+{
+"kind":"appx",
+"name":"Microsoft.Paint"
+}
+]
+},
+{
+"id":"paint-3d",
+"name":"Paint 3D",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.MSPaint"
+}
+]
+},
+{
+"id":"skype",
+"name":"Skype",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.SkypeApp"
+}
+]
+},
+{
+"id":"snipping-tool",
+"name":"Snipping Tool",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.ScreenSketch"
+},
+{
+"kind":"feature",
+"name":"Microsoft-SnippingTool"
+},
+{
+"kind":"capability",
+"name":"Microsoft.Windows.SnippingTool"
+}
+]
+},
+{
+"id":"movies-tv",
+"name":"Movies & TV",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.ZuneVideo"
+}
+]
+},
+{
+"id":"xbox-apps",
+"name":"Xbox Apps",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Xbox.TCUI"
+},
+{
+"kind":"appx",
+"name":"Microsoft.XboxApp"
+},
+{
+"kind":"appx",
+"name":"Microsoft.XboxGameOverlay"
+},
+{
+"kind":"appx",
+"name":"Microsoft.XboxGamingOverlay"
+},
+{
+"kind":"appx",
+"name":"Microsoft.XboxIdentityProvider"
+},
+{
+"kind":"appx",
+"name":"Microsoft.XboxSpeechToTextOverlay"
+},
+{
+"kind":"appx",
+"name":"Microsoft.GamingApp"
+}
+]
+},
+{
+"id":"photos",
+"name":"Photos",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Windows.Photos"
+}
+]
+},
+{
+"id":"news",
+"name":"News",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.BingNews"
+}
+]
+},
+{
+"id":"weather",
+"name":"Weather",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.BingWeather"
+}
+]
+},
+{
+"id":"people",
+"name":"People",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.People"
+}
+]
+},
+{
+"id":"to-do",
+"name":"To Do",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Todos"
+}
+]
+},
+{
+"id":"solitaire-collection",
+"name":"Solitaire Collection",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.MicrosoftSolitaireCollection"
+}
+]
+},
+{
+"id":"sticky-notes",
+"name":"Sticky Notes",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.MicrosoftStickyNotes"
+}
+]
+},
+{
+"id":"3d-viewer",
+"name":"3D Viewer",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Microsoft3DViewer"
+}
+]
+},
+{
+"id":"maps",
+"name":"Maps",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsMaps"
+}
+]
+},
+{
+"id":"voice-recorder",
+"name":"Voice Recorder",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsSoundRecorder"
+}
+]
+},
+{
+"id":"clipchamp",
+"name":"Clipchamp",
+"steps":[
+{
+"kind":"appx",
+"name":"Clipchamp.Clipchamp"
+}
+]
+},
+{
+"id":"power-automate",
+"name":"Power Automate",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.PowerAutomateDesktop"
+}
+]
+},
+{
+"id":"windows-terminal",
+"name":"Windows Terminal",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsTerminal"
+}
+]
+},
+{
+"id":"onenote",
+"name":"OneNote",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Office.OneNote"
+}
+]
+},
+{
+"id":"clock",
+"name":"Clock",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsAlarms"
+}
+]
+},
+{
+"id":"calculator",
+"name":"Calculator",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsCalculator"
+}
+]
+},
+{
+"id":"camera",
+"name":"Camera",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsCamera"
+}
+]
+},
+{
+"id":"your-phone-phone-link",
+"name":"Your Phone / Phone Link",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.YourPhone"
+}
+]
+},
+{
+"id":"get-help",
+"name":"Get Help",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.GetHelp"
+}
+]
+},
+{
+"id":"feedback-hub",
+"name":"Feedback Hub",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsFeedbackHub"
+}
+]
+},
+{
+"id":"office-365",
+"name":"Office 365",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.MicrosoftOfficeHub"
+}
+]
+},
+{
+"id":"tips",
+"name":"Tips",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Getstarted"
+}
+]
+},
+{
+"id":"cortana",
+"name":"Cortana",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.549981C3F5F10"
+}
+]
+},
+{
+"id":"math-input-panel",
+"name":"Math Input Panel",
+"steps":[
+{
+"kind":"capability",
+"name":"MathRecognizer"
+}
+]
+},
+{
+"id":"powershell-ise",
+"name":"PowerShell ISE",
+"steps":[
+{
+"kind":"capability",
+"name":"Microsoft.Windows.PowerShell.ISE"
+}
+]
+},
+{
+"id":"openssh-client",
+"name":"OpenSSH Client",
+"steps":[
+{
+"kind":"capability",
+"name":"OpenSSH.Client"
+}
+]
+},
+{
+"id":"onedrive",
+"name":"OneDrive",
+"steps":[
+{
+"kind":"onedrive",
+"name":""
+}
+]
+},
+{
+"id":"teams",
+"name":"Teams",
+"steps":[
+{
+"kind":"appx",
+"name":"MicrosoftTeams"
+},
+{
+"kind":"appx",
+"name":"MSTeams"
+}
+]
+},
+{
+"id":"quick-assist",
+"name":"Quick Assist",
+"steps":[
+{
+"kind":"capability",
+"name":"App.Support.QuickAssist"
+},
+{
+"kind":"appx",
+"name":"MicrosoftCorporationII.QuickAssist"
+}
+]
+},
+{
+"id":"family",
+"name":"Family",
+"steps":[
+{
+"kind":"appx",
+"name":"MicrosoftCorporationII.MicrosoftFamily"
+}
+]
+},
+{
+"id":"mail-and-calendar",
+"name":"Mail and Calendar",
+"steps":[
+{
+"kind":"appx",
+"name":"microsoft.windowscommunicationsapps"
+}
+]
+},
+{
+"id":"outlook-for-windows",
+"name":"Outlook for Windows",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.OutlookForWindows"
+}
+]
+},
+{
+"id":"dev-home",
+"name":"Dev Home",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Windows.DevHome"
+}
+]
+},
+{
+"id":"copilot",
+"name":"Copilot",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Copilot"
+}
+]
+},
+{
+"id":"bing-search",
+"name":"Bing Search",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.BingSearch"
+}
+]
+},
+{
+"id":"mixed-reality",
+"name":"Mixed Reality",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.MixedReality.Portal"
+}
+]
+},
+{
+"id":"recall",
+"name":"Recall",
+"steps":[
+{
+"kind":"feature",
+"name":"Recall"
+}
+]
+},
+{
+"id":"remote-desktop-client",
+"name":"Remote Desktop Client",
+"steps":[
+{
+"kind":"feature",
+"name":"Microsoft-RemoteDesktopConnection"
+}
+]
+},
+{
+"id":"wallet",
+"name":"Wallet",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Wallet"
+}
+]
+},
+{
+"id":"facial-recognition-windows-hello",
+"name":"Facial recognition (Windows Hello)",
+"steps":[
+{
+"kind":"capability",
+"name":"Hello.Face.18967"
+},
+{
+"kind":"capability",
+"name":"Hello.Face.Migration.18967"
+},
+{
+"kind":"capability",
+"name":"Hello.Face.20134"
+}
+]
+},
+{
+"id":"powershell-2-0",
+"name":"PowerShell 2.0",
+"steps":[
+{
+"kind":"feature",
+"name":"MicrosoftWindowsPowerShellV2Root"
+}
+]
+},
+{
+"id":"handwriting-all-languages",
+"name":"Handwriting (all languages)",
+"steps":[
+{
+"kind":"capability",
+"name":"Language.Handwriting"
+}
+]
+},
+{
+"id":"speech-all-languages",
+"name":"Speech (all languages)",
+"steps":[
+{
+"kind":"capability",
+"name":"Language.Speech"
+},
+{
+"kind":"capability",
+"name":"Language.TextToSpeech"
+}
+]
+},
+{
+"id":"onesync",
+"name":"OneSync",
+"steps":[
+{
+"kind":"capability",
+"name":"OneCoreUAP.OneSync"
+}
+]
+},
+{
+"id":"game-assist",
+"name":"Game Assist",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.Edge.GameAssist"
+}
+]
+},
+{
+"id":"microsoft-store",
+"name":"Microsoft Store",
+"steps":[
+{
+"kind":"appx",
+"name":"Microsoft.WindowsStore"
+},
+{
+"kind":"appx",
+"name":"Microsoft.StorePurchaseApp"
+}
+]
+}
+]
+}

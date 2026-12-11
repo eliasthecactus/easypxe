@@ -241,8 +241,8 @@ func (a *App) Run() error {
 
 	boot := &http.Server{
 		Addr: fmt.Sprintf(":%d", a.cfg.BootPort),
-		Handler: &boothttp.Handler{Files: assets.FS, Menu: a.renderMenu, Hub: a.hub, Render: a.renderBoot, Disk: a.diskFile,
-			Clients: a.clients, Label: a.entryLabel, Local: a.entryIsLocal},
+		Handler: &boothttp.Handler{Files: assets.FS, Menu: a.bootMenu, Hub: a.hub, Render: a.renderBoot, Disk: a.diskFile,
+			Clients: a.clients, Label: a.entryLabel, Choice: a.entryChoice},
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {
@@ -359,5 +359,10 @@ func (a *App) recordInstall(c clients.Client) {
 	}
 	if err := a.st.AddInstall(in); err != nil {
 		a.hub.Error("system", c.MAC, c.IP, "install history: %v", err)
+	}
+	if c.MAC != "" {
+		if err := a.st.SetInstalled(store.Installed{MAC: c.MAC, Time: in.Time, Host: c.Host, Entry: in.Entry}); err != nil {
+			a.hub.Error("system", c.MAC, c.IP, "installed PCs: %v", err)
+		}
 	}
 }

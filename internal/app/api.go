@@ -124,10 +124,27 @@ func (a *App) routes() http.Handler {
 		writeJSON(w, http.StatusOK, a.settings.Get())
 	})
 	api.HandleFunc("PUT /api/settings/menu", func(w http.ResponseWriter, r *http.Request) {
-		var m settings.Menu
-		if err := readJSON(r, &m); err != nil {
+		var raw map[string]json.RawMessage
+		if err := readJSON(r, &raw); err != nil {
 			writeError(w, err)
 			return
+		}
+		b, _ := json.Marshal(raw)
+		var m settings.Menu
+		dec := json.NewDecoder(bytes.NewReader(b))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&m); err != nil {
+			writeError(w, &settings.ValidationError{Msg: "invalid JSON: " + err.Error()})
+			return
+		}
+		// API clients from before v0.3 know neither rules nor
+		// localAfterInstall: those keep their value.
+		cur := a.settings.Get().Menu
+		if _, ok := raw["rules"]; !ok {
+			m.Rules = cur.Rules
+		}
+		if _, ok := raw["localAfterInstall"]; !ok {
+			m.LocalAfterInstall = cur.LocalAfterInstall // not the "on" UnmarshalJSON assumes
 		}
 		if err := a.settings.SetMenu(m); err != nil {
 			writeError(w, err)
@@ -146,7 +163,7 @@ func (a *App) routes() http.Handler {
 			writeError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]string{"script": menu.Render(m, a.bootURL(), lookup{a})})
+		writeJSON(w, http.StatusOK, map[string]string{"script": menu.Render(m, a.bootURL(), lookup{a}, menu.Decision{})})
 	})
 	api.HandleFunc("GET /api/dhcp/values", func(w http.ResponseWriter, r *http.Request) {
 		c, err := a.dhcpConfig(a.settings.Get())
@@ -201,6 +218,7 @@ func (a *App) routes() http.Handler {
 		writeJSON(w, http.StatusOK, a.updates.Status())
 	})
 	api.HandleFunc("POST /api/backup/import", a.handleBackupImport)
+	a.routesRules(api)
 	api.HandleFunc("POST /api/network/scan", func(w http.ResponseWriter, r *http.Request) {
 		res := a.runScan()
 		writeJSON(w, http.StatusOK, map[string]any{"scan": res, "checks": a.checks()})

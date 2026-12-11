@@ -37,7 +37,7 @@ type Profile struct {
 type Windows struct {
 	UILanguage     string   `json:"uiLanguage"` // "" = language of the image
 	Locale         string   `json:"locale"`
-	Keyboard       string   `json:"keyboard"`
+	Keyboard       string   `json:"keyboard"` // keyboard layout id (00000807); old profiles: a Keyboards id
 	TimeZone       string   `json:"timeZone"`
 	KeyMode        string   `json:"keyMode"`
 	ProductKey     string   `json:"productKey"`
@@ -45,29 +45,85 @@ type Windows struct {
 	AdminUser      string   `json:"adminUser"`
 	AdminPassword  string   `json:"adminPassword"`
 	ComputerPrefix string   `json:"computerPrefix"` // "" = random name
+	NameMode       string   `json:"nameMode"`       // random, serial (prefix + serial number)
+	RecoveryMB     int      `json:"recoveryMb"`     // WinRE partition, 0 = none
 	SkipOOBE       bool     `json:"skipOobe"`
 	Win11Bypass    bool     `json:"win11Bypass"`
 	AutoLogon      bool     `json:"autoLogon"`
 	FirstLogon     []string `json:"firstLogon"`
 	Report         bool     `json:"report"`
 	RawXML         string   `json:"rawXml"`
+
+	// Accounts and policies
+	PasswordNeverExpires bool `json:"passwordNeverExpires"`
+	// System
+	NoAutoBitLocker bool     `json:"noAutoBitLocker"` // no automatic device encryption
+	RemoteDesktop   bool     `json:"remoteDesktop"`   // allow RDP and open the firewall
+	AllowPSScripts  bool     `json:"allowPsScripts"`  // execution policy RemoteSigned
+	LongPaths       bool     `json:"longPaths"`       // paths over 260 characters
+	NoEdgeFirstRun  bool     `json:"noEdgeFirstRun"`  // Edge without its welcome pages
+	NoWidgets       bool     `json:"noWidgets"`       // no news and interests / widgets
+	NoSuggestions   bool     `json:"noSuggestions"`   // no suggested apps, tips and ads
+	NoBingSearch    bool     `json:"noBingSearch"`    // Start search without web results
+	ShowFileExt     bool     `json:"showFileExt"`     // show file name extensions
+	LaunchToThisPC  bool     `json:"launchToThisPc"`  // Explorer opens "This PC"
+	TaskbarLeft     bool     `json:"taskbarLeft"`     // Windows 11: Start button on the left
+	HideTaskView    bool     `json:"hideTaskView"`    // no Task View button
+	ClassicMenu     bool     `json:"classicMenu"`     // Windows 11: full context menu
+	TaskbarSearch   string   `json:"taskbarSearch"`   // "" (default), hide, icon, box
+	RemoveApps      []string `json:"removeApps"`      // ids from Lists().Apps
+	Wifi            *Wifi    `json:"wifi,omitempty"`
+	// PowerShell scripts: as SYSTEM during setup, at the first logon (of
+	// the local admin), and at the first logon of every new user.
+	ScriptSystem     string `json:"scriptSystem"`
+	ScriptFirstLogon string `json:"scriptFirstLogon"`
+	ScriptUser       string `json:"scriptUser"`
 }
 
+// Wifi is a wireless network added during setup (for all users).
+type Wifi struct {
+	SSID     string `json:"ssid"`
+	Password string `json:"password"`
+	Auth     string `json:"auth"` // wpa2, wpa3, open
+	Hidden   bool   `json:"hidden"`
+}
+
+const (
+	NameRandom = "random"
+	NameSerial = "serial"
+)
+
 type Linux struct {
-	Locale         string   `json:"locale"`
-	Keyboard       string   `json:"keyboard"`
-	TimeZone       string   `json:"timeZone"`
-	HostPrefix     string   `json:"hostPrefix"`
-	User           string   `json:"user"`
-	Password       string   `json:"password,omitempty"` // write only, stored as hash
-	PasswordHash   string   `json:"passwordHash"`
-	SSHKeys        []string `json:"sshKeys"`
-	Packages       []string `json:"packages"`
-	Post           []string `json:"post"`
-	Report         bool     `json:"report"`
-	RawAutoinstall string   `json:"rawAutoinstall"`
-	RawPreseed     string   `json:"rawPreseed"`
-	RawKickstart   string   `json:"rawKickstart"`
+	Locale       string   `json:"locale"`
+	Keyboard     string   `json:"keyboard"`
+	TimeZone     string   `json:"timeZone"`
+	HostPrefix   string   `json:"hostPrefix"`
+	User         string   `json:"user"`
+	Password     string   `json:"password,omitempty"` // write only, stored as hash
+	PasswordHash string   `json:"passwordHash"`
+	SSHKeys      []string `json:"sshKeys"`
+	Packages     []string `json:"packages"`
+	Post         []string `json:"post"`
+	Report       bool     `json:"report"`
+	HostMode     string   `json:"hostMode"` // random, serial (prefix-serial from the firmware)
+
+	// Disk
+	Layout     string `json:"layout"`               // lvm, plain
+	Disk       string `json:"disk"`                 // first, largest (largest non-USB disk)
+	Encrypt    bool   `json:"encrypt"`              // LUKS, asks for the passphrase at boot
+	Passphrase string `json:"passphrase,omitempty"` // for Encrypt
+	// Software and system
+	InstallType string   `json:"installType"` // minimal, server, desktop
+	Mirror      string   `json:"mirror"`      // Debian/Ubuntu mirror URL, "" = default
+	Proxy       string   `json:"proxy"`       // HTTP proxy for packages
+	NTP         []string `json:"ntp"`         // time servers, none = distribution default
+	AutoUpdates bool     `json:"autoUpdates"` // install security updates automatically
+	Firewall    bool     `json:"firewall"`    // firewall on, SSH open
+	SELinux     string   `json:"selinux"`     // RHEL: enforcing (default), permissive
+
+	RawAutoinstall string `json:"rawAutoinstall"`
+	RawPreseed     string `json:"rawPreseed"`
+	RawKickstart   string `json:"rawKickstart"`
 }
 
 // Keyboard maps one choice in the UI to each installer's names.
@@ -87,7 +143,27 @@ var Keyboards = []Keyboard{
 	{"it", "Italian", "0410:00000410", "it", "", "it", "it", "it"},
 	{"us", "English (US)", "0409:00000409", "us", "", "us", "us", "us"},
 	{"gb", "English (UK)", "0809:00000809", "gb", "", "gb", "uk", "gb"},
+	{"es", "Spanish", "040a:0000040a", "es", "", "es", "es", "es"},
+	{"pt", "Portuguese", "0816:00000816", "pt", "", "pt", "pt-latin1", "pt"},
+	{"br", "Portuguese (Brazil)", "0416:00010416", "br", "", "br", "br-abnt2", "br"},
+	{"be", "Belgian", "080c:0000080c", "be", "", "be", "be-latin1", "be"},
+	{"nl", "Dutch", "0413:00020409", "nl", "", "nl", "nl", "nl"},
+	{"se", "Swedish", "041d:0000041d", "se", "", "se", "se-latin1", "se"},
+	{"no", "Norwegian", "0414:00000414", "no", "", "no", "no", "no"},
+	{"dk", "Danish", "0406:00000406", "dk", "", "dk", "dk", "dk"},
+	{"fi", "Finnish", "040b:0000040b", "fi", "", "fi", "fi", "fi"},
+	{"pl", "Polish", "0415:00000415", "pl", "", "pl", "pl2", "pl"},
+	{"cz", "Czech", "0405:00000405", "cz", "", "cz", "cz-us-qwertz", "cz"},
+	{"hu", "Hungarian", "040e:0000040e", "hu", "", "hu", "hu", "hu"},
+	{"jp", "Japanese", "0411:00000411", "jp", "", "jp", "jp106", "jp"},
 }
+
+// LinuxLocales are the locales offered for Linux profiles (others can be
+// set through the API).
+var LinuxLocales = []string{"en_US.UTF-8", "en_GB.UTF-8", "de_CH.UTF-8", "de_DE.UTF-8", "de_AT.UTF-8",
+	"fr_CH.UTF-8", "fr_FR.UTF-8", "fr_BE.UTF-8", "it_CH.UTF-8", "it_IT.UTF-8", "es_ES.UTF-8", "pt_PT.UTF-8",
+	"pt_BR.UTF-8", "nl_NL.UTF-8", "nl_BE.UTF-8", "sv_SE.UTF-8", "nb_NO.UTF-8", "da_DK.UTF-8", "fi_FI.UTF-8",
+	"pl_PL.UTF-8", "cs_CZ.UTF-8", "hu_HU.UTF-8", "ja_JP.UTF-8"}
 
 func keyboard(id string) (Keyboard, bool) {
 	for _, k := range Keyboards {
@@ -100,16 +176,18 @@ func keyboard(id string) (Keyboard, bool) {
 
 func DefaultWindows() *Windows {
 	return &Windows{
-		Locale: "de-CH", Keyboard: "ch", TimeZone: "W. Europe Standard Time", KeyMode: KeyKMS,
-		WipeDisk: true, AdminUser: "localadmin", SkipOOBE: true, Win11Bypass: true,
-		AutoLogon: true, FirstLogon: []string{}, Report: true,
+		Locale: "de-CH", Keyboard: "00000807", TimeZone: "W. Europe Standard Time", KeyMode: KeyKMS,
+		WipeDisk: true, AdminUser: "localadmin", SkipOOBE: true, Win11Bypass: true, NameMode: NameRandom,
+		AutoLogon: true, FirstLogon: []string{}, Report: true, RemoveApps: []string{},
+		PasswordNeverExpires: true, NoEdgeFirstRun: true, NoSuggestions: true, ShowFileExt: true,
 	}
 }
 
 func DefaultLinux() *Linux {
 	return &Linux{
 		Locale: "en_US.UTF-8", Keyboard: "ch", TimeZone: "Europe/Zurich", User: "localadmin",
-		SSHKeys: []string{}, Packages: []string{}, Post: []string{}, Report: true,
+		SSHKeys: []string{}, Packages: []string{}, Post: []string{}, Report: true, NTP: []string{},
+		HostMode: NameRandom, Layout: "lvm", Disk: "first", InstallType: "server", AutoUpdates: true,
 	}
 }
 
@@ -136,6 +214,8 @@ var (
 	pkgRe        = regexp.MustCompile(`^@?\^?[A-Za-z0-9][A-Za-z0-9.+_:-]{0,100}$`)
 	sshKeyRe     = regexp.MustCompile(`^(ssh-(ed25519|rsa|dss)|ecdsa-sha2-nistp(256|384|521)|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com) [A-Za-z0-9+/=]+( [^\x00-\x1f'"\\]{0,200})?$`)
 	ctrlRe       = regexp.MustCompile(`[\x00-\x08\x0b-\x1f\x7f]`)
+	urlRe        = regexp.MustCompile(`^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$`)
+	hostRe       = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
 )
 
 var reservedLinux = map[string]bool{"root": true, "admin": true, "daemon": true, "bin": true, "sys": true, "sync": true,
@@ -162,20 +242,81 @@ func (w *Windows) normalize() {
 	w.AdminUser, w.ComputerPrefix = strings.TrimSpace(w.AdminUser), strings.TrimSpace(w.ComputerPrefix)
 	w.FirstLogon = trimList(w.FirstLogon)
 	w.RawXML = strings.TrimSpace(w.RawXML)
+	if k, ok := keyboard(w.Keyboard); ok { // profile from before v0.3
+		_, w.Keyboard, _ = strings.Cut(k.Windows, ":")
+	}
+	w.Keyboard = strings.ToLower(strings.TrimSpace(w.Keyboard))
+	if w.NameMode == "" {
+		w.NameMode = NameRandom
+	}
+	w.RemoveApps = trimList(w.RemoveApps)
+	w.ScriptSystem = strings.TrimSpace(w.ScriptSystem)
+	w.ScriptFirstLogon = strings.TrimSpace(w.ScriptFirstLogon)
+	w.ScriptUser = strings.TrimSpace(w.ScriptUser)
+	if w.Wifi != nil {
+		w.Wifi.SSID = strings.TrimSpace(w.Wifi.SSID)
+		if w.Wifi.SSID == "" {
+			w.Wifi = nil
+		}
+	}
 }
 
 func (w *Windows) Validate() error {
 	if w.UILanguage != "" && !langRe.MatchString(w.UILanguage) {
 		return verr("windows.uiLanguage", "language tag like en-US, or empty for the image language")
 	}
-	if !langRe.MatchString(w.Locale) {
-		return verr("windows.locale", "locale like de-CH")
+	if w.UILanguage != "" && !hasOption(Lists().Languages, w.UILanguage) {
+		return verr("windows.uiLanguage", "choose a language from the list")
 	}
-	if _, ok := keyboard(w.Keyboard); !ok {
-		return verr("windows.keyboard", "unknown keyboard")
+	if _, ok := winLocale(w.Locale); !ok {
+		return verr("windows.locale", "choose a locale from the list")
 	}
-	if !winTZRe.MatchString(w.TimeZone) {
-		return verr("windows.timeZone", "Windows time zone name like W. Europe Standard Time")
+	if !hasOption(Lists().Keyboards, w.Keyboard) {
+		return verr("windows.keyboard", "choose a keyboard from the list")
+	}
+	if !winTZRe.MatchString(w.TimeZone) || !hasOption(Lists().TimeZones, w.TimeZone) {
+		return verr("windows.timeZone", "choose a time zone from the list")
+	}
+	switch w.NameMode {
+	case NameRandom, NameSerial:
+	default:
+		return verr("windows.nameMode", "random or serial")
+	}
+	if w.RecoveryMB != 0 && (w.RecoveryMB < 500 || w.RecoveryMB > 4096) {
+		return verr("windows.recoveryMb", "0 (none) or 500 to 4096 MB")
+	}
+	switch w.TaskbarSearch {
+	case "", "hide", "icon", "box":
+	default:
+		return verr("windows.taskbarSearch", "unknown choice")
+	}
+	if len(w.RemoveApps) > 100 {
+		return verr("windows.removeApps", "too many apps")
+	}
+	for _, id := range w.RemoveApps {
+		if _, ok := winApp(id); !ok {
+			return verr("windows.removeApps", "unknown app %q", id)
+		}
+	}
+	if f := w.Wifi; f != nil {
+		if len(f.SSID) > 32 || !oneLine(f.SSID) {
+			return verr("windows.wifi.ssid", "1 to 32 characters")
+		}
+		switch f.Auth {
+		case "open":
+			f.Password = ""
+		case "wpa2", "wpa3":
+			if len(f.Password) < 8 || len(f.Password) > 63 || !oneLine(f.Password) {
+				return verr("windows.wifi.password", "8 to 63 characters")
+			}
+		default:
+			return verr("windows.wifi.auth", "wpa2, wpa3 or open")
+		}
+	}
+	for f, s := range map[string]string{"windows.scriptSystem": w.ScriptSystem, "windows.scriptFirstLogon": w.ScriptFirstLogon, "windows.scriptUser": w.ScriptUser} {
+		if len(s) > 64<<10 || strings.ContainsRune(s, 0) {
+			return verr(f, "at most 64 KB of text")
+		}
 	}
 	switch w.KeyMode {
 	case KeyKMS, KeyNone:
@@ -238,6 +379,16 @@ func (l *Linux) normalize() {
 	l.HostPrefix, l.User = strings.ToLower(strings.TrimSpace(l.HostPrefix)), strings.TrimSpace(l.User)
 	l.SSHKeys, l.Packages = trimList(l.SSHKeys), trimList(l.Packages)
 	l.Post = trimList(l.Post)
+	l.NTP = trimList(l.NTP)
+	l.Mirror, l.Proxy = strings.TrimSpace(l.Mirror), strings.TrimSpace(l.Proxy)
+	for f, def := range map[*string]string{&l.HostMode: NameRandom, &l.Layout: "lvm", &l.Disk: "first", &l.InstallType: "server"} {
+		if *f == "" {
+			*f = def
+		}
+	}
+	if !l.Encrypt {
+		l.Passphrase = ""
+	}
 	l.RawAutoinstall, l.RawPreseed, l.RawKickstart = strings.TrimSpace(l.RawAutoinstall), strings.TrimSpace(l.RawPreseed), strings.TrimSpace(l.RawKickstart)
 }
 
@@ -250,6 +401,42 @@ func (l *Linux) Validate() error {
 	}
 	if !linTZRe.MatchString(l.TimeZone) {
 		return verr("linux.timeZone", "time zone like Europe/Zurich")
+	}
+	checks := []struct {
+		field, value string
+		ok           []string
+	}{
+		{"linux.hostMode", l.HostMode, []string{NameRandom, NameSerial}},
+		{"linux.layout", l.Layout, []string{"lvm", "plain"}},
+		{"linux.disk", l.Disk, []string{"first", "largest"}},
+		{"linux.installType", l.InstallType, []string{"minimal", "server", "desktop"}},
+		{"linux.selinux", l.SELinux, []string{"", "enforcing", "permissive"}},
+	}
+	for _, c := range checks {
+		found := false
+		for _, o := range c.ok {
+			found = found || c.value == o
+		}
+		if !found {
+			return verr(c.field, "unknown choice")
+		}
+	}
+	if l.Encrypt && (len(l.Passphrase) < 8 || len(l.Passphrase) > 127 || !oneLine(l.Passphrase) || strings.ContainsAny(l.Passphrase, `'"\$`+"`")) {
+		return verr("linux.passphrase", "8 to 127 characters, without quotes, \\, $ and `")
+	}
+	if l.Mirror != "" && !urlRe.MatchString(l.Mirror) {
+		return verr("linux.mirror", "a URL like http://ftp.ch.debian.org/debian")
+	}
+	if l.Proxy != "" && !urlRe.MatchString(l.Proxy) {
+		return verr("linux.proxy", "a URL like http://proxy.example.com:3128")
+	}
+	if len(l.NTP) > 5 {
+		return verr("linux.ntp", "at most 5 time servers")
+	}
+	for _, s := range l.NTP {
+		if !hostRe.MatchString(s) {
+			return verr("linux.ntp", "%q is not a host name or IP address", s)
+		}
 	}
 	if l.HostPrefix != "" && !hostPrefixRe.MatchString(l.HostPrefix) {
 		return verr("linux.hostPrefix", "lowercase letters, digits and dashes, at most 41")

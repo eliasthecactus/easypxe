@@ -3,6 +3,7 @@ package profiles
 import (
 	"encoding/xml"
 	"fmt"
+	"regexp"
 	"strings"
 )
 
@@ -37,14 +38,63 @@ type WinTarget struct {
 	ComputerName string // already generated
 }
 
+// Upgrade brings a profile saved before v0.3 into today's form for the
+// editor (keyboard layout id, name mode).
+func (w *Windows) Upgrade() {
+	w.Keyboard = w.winKeyboard()
+	if w.NameMode == "" {
+		w.NameMode = NameRandom
+	}
+	if w.RemoveApps == nil {
+		w.RemoveApps = []string{}
+	}
+}
+
+// winKeyboard returns the keyboard layout id (00000807) of a profile.
+func (w *Windows) winKeyboard() string {
+	if k, ok := keyboard(w.Keyboard); ok {
+		_, id, _ := strings.Cut(k.Windows, ":")
+		return id
+	}
+	return w.Keyboard
+}
+
+// inputLocale is LCID:layout, the format of InputLocale.
+func (w *Windows) inputLocale() string {
+	lcid := "0409"
+	if l, ok := winLocale(w.Locale); ok {
+		lcid = l.LCID
+	}
+	return lcid + ":" + w.winKeyboard()
+}
+
 func x(s string) string {
 	var b strings.Builder
 	xml.EscapeText(&b, []byte(s))
 	return b.String()
 }
 
-// ComputerName returns "*" (Windows picks a random name) or prefix-xxxxx.
-func (w *Windows) ComputerName() string {
+var notAlnum = regexp.MustCompile(`[^A-Za-z0-9]+`)
+
+// ComputerName returns "*" (Windows picks a random name), prefix-xxxxx, or
+// with the serial name mode prefix-SERIAL (from the PC's firmware, when known).
+func (w *Windows) ComputerName(serial string) string {
+	if w.NameMode == NameSerial {
+		if sn := notAlnum.ReplaceAllString(serial, ""); sn != "" {
+			// NetBIOS names have at most 15 characters: keep the end of the serial
+			room := 15
+			if w.ComputerPrefix != "" {
+				room -= len(w.ComputerPrefix) + 1
+			}
+			if len(sn) > room {
+				sn = sn[len(sn)-room:]
+			}
+			if w.ComputerPrefix != "" {
+				sn = w.ComputerPrefix + "-" + sn
+			}
+			return strings.ToUpper(sn)
+		}
+	}
 	if w.ComputerPrefix == "" {
 		return "*"
 	}
@@ -62,7 +112,6 @@ func (w *Windows) Unattend(t WinTarget) string {
 	if w.RawXML != "" {
 		return strings.NewReplacer("{{easypxe}}", t.BootURL, "{{computername}}", t.ComputerName).Replace(w.RawXML)
 	}
-	kb, _ := keyboard(w.Keyboard)
 	ui := w.UILanguage
 	if ui == "" {
 		ui = t.ImageLang
@@ -77,7 +126,7 @@ func (w *Windows) Unattend(t WinTarget) string {
 		if name == "Microsoft-Windows-International-Core-WinPE" {
 			p(`      <SetupUILanguage><UILanguage>%s</UILanguage></SetupUILanguage>`, x(ui))
 		}
-		p(`      <InputLocale>%s</InputLocale>`, x(kb.Windows))
+		p(`      <InputLocale>%s</InputLocale>`, x(w.inputLocale()))
 		p(`      <SystemLocale>%s</SystemLocale>`, x(w.Locale))
 		p(`      <UILanguage>%s</UILanguage>`, x(ui))
 		p(`      <UserLocale>%s</UserLocale>`, x(w.Locale))
@@ -96,26 +145,38 @@ func (w *Windows) Unattend(t WinTarget) string {
 		p(`          <DiskID>0</DiskID>`)
 		p(`          <WillWipeDisk>true</WillWipeDisk>`)
 		p(`          <CreatePartitions>`)
+		// Partitions in order: [Recovery] EFI MSR Windows (UEFI), System
+		// [Recovery] Windows (BIOS). Setup puts WinRE on the recovery partition.
+		type partition struct{ create, modify string }
+		var parts []partition
+		recovery := partition{
+			fmt.Sprintf(`<Type>Primary</Type><Size>%d</Size>`, w.RecoveryMB),
+			`<Format>NTFS</Format><Label>Recovery</Label><TypeID>DE94BBA4-06D1-4D40-A16A-BFD50179D6AC</TypeID>`,
+		}
 		if t.UEFI {
-			p(`            <CreatePartition wcm:action="add"><Order>1</Order><Type>EFI</Type><Size>300</Size></CreatePartition>`)
-			p(`            <CreatePartition wcm:action="add"><Order>2</Order><Type>MSR</Type><Size>16</Size></CreatePartition>`)
-			p(`            <CreatePartition wcm:action="add"><Order>3</Order><Type>Primary</Type><Extend>true</Extend></CreatePartition>`)
+			if w.RecoveryMB > 0 {
+				parts = append(parts, recovery)
+			}
+			parts = append(parts,
+				partition{`<Type>EFI</Type><Size>300</Size>`, `<Format>FAT32</Format><Label>System</Label>`},
+				partition{`<Type>MSR</Type><Size>16</Size>`, ``})
 		} else {
-			p(`            <CreatePartition wcm:action="add"><Order>1</Order><Type>Primary</Type><Size>500</Size></CreatePartition>`)
-			p(`            <CreatePartition wcm:action="add"><Order>2</Order><Type>Primary</Type><Extend>true</Extend></CreatePartition>`)
+			parts = append(parts, partition{`<Type>Primary</Type><Size>500</Size>`, `<Format>NTFS</Format><Label>System</Label><Active>true</Active>`})
+			if w.RecoveryMB > 0 {
+				recovery.modify = `<Format>NTFS</Format><Label>Recovery</Label><TypeID>0x27</TypeID>`
+				parts = append(parts, recovery)
+			}
+		}
+		parts = append(parts, partition{`<Type>Primary</Type><Extend>true</Extend>`, `<Format>NTFS</Format><Label>Windows</Label><Letter>C</Letter>`})
+		for i, pt := range parts {
+			p(`            <CreatePartition wcm:action="add"><Order>%d</Order>%s</CreatePartition>`, i+1, pt.create)
 		}
 		p(`          </CreatePartitions>`)
 		p(`          <ModifyPartitions>`)
-		if t.UEFI {
-			p(`            <ModifyPartition wcm:action="add"><Order>1</Order><PartitionID>1</PartitionID><Format>FAT32</Format><Label>System</Label></ModifyPartition>`)
-			p(`            <ModifyPartition wcm:action="add"><Order>2</Order><PartitionID>2</PartitionID></ModifyPartition>`)
-			p(`            <ModifyPartition wcm:action="add"><Order>3</Order><PartitionID>3</PartitionID><Format>NTFS</Format><Label>Windows</Label><Letter>C</Letter></ModifyPartition>`)
-			part = 3
-		} else {
-			p(`            <ModifyPartition wcm:action="add"><Order>1</Order><PartitionID>1</PartitionID><Format>NTFS</Format><Label>System</Label><Active>true</Active></ModifyPartition>`)
-			p(`            <ModifyPartition wcm:action="add"><Order>2</Order><PartitionID>2</PartitionID><Format>NTFS</Format><Label>Windows</Label><Letter>C</Letter></ModifyPartition>`)
-			part = 2
+		for i, pt := range parts {
+			p(`            <ModifyPartition wcm:action="add"><Order>%d</Order><PartitionID>%d</PartitionID>%s</ModifyPartition>`, i+1, i+1, pt.modify)
 		}
+		part = len(parts)
 		p(`          </ModifyPartitions>`)
 		p(`        </Disk>`)
 		p(`      </DiskConfiguration>`)
@@ -144,15 +205,28 @@ func (w *Windows) Unattend(t WinTarget) string {
 	p(`    </component>`)
 	p(`  </settings>`)
 
+	files := w.scripts()
 	p(`  <settings pass="specialize">`)
 	p(`    <component name="Microsoft-Windows-Shell-Setup" %s>`, comp)
 	p(`      <ComputerName>%s</ComputerName>`, x(t.ComputerName))
 	p(`      <TimeZone>%s</TimeZone>`, x(w.TimeZone))
 	p(`    </component>`)
+	var run []string
 	if w.SkipOOBE && w.Win11Bypass {
+		run = append(run, `reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f`)
+	}
+	if len(files) > 0 {
+		run = append(run, extractCmd)
+		if hasFile(files, scriptDir+`\specialize.ps1`) {
+			run = append(run, psFile(scriptDir+`\specialize.ps1`))
+		}
+	}
+	if len(run) > 0 {
 		p(`    <component name="Microsoft-Windows-Deployment" %s>`, comp)
 		p(`      <RunSynchronous>`)
-		p(`        <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>`)
+		for i, c := range run {
+			p(`        <RunSynchronousCommand wcm:action="add"><Order>%d</Order><Path>%s</Path></RunSynchronousCommand>`, i+1, x(c))
+		}
 		p(`      </RunSynchronous>`)
 		p(`    </component>`)
 	}
@@ -188,6 +262,9 @@ func (w *Windows) Unattend(t WinTarget) string {
 		}
 	}
 	cmds := append([]string{}, w.FirstLogon...)
+	if hasFile(files, scriptDir+`\firstlogon.ps1`) {
+		cmds = append(cmds, psFile(scriptDir+`\firstlogon.ps1`))
+	}
 	if w.Report {
 		cmds = append(cmds, fmt.Sprintf(`powershell -NoProfile -Command "try { Invoke-WebRequest -UseBasicParsing -Method POST -Uri '%s/report?os=windows' -Body $env:COMPUTERNAME } catch {}"`, t.BootURL))
 	}
@@ -200,6 +277,15 @@ func (w *Windows) Unattend(t WinTarget) string {
 	}
 	p(`    </component>`)
 	p(`  </settings>`)
+	if len(files) > 0 {
+		// Setup ignores this element; the specialize pass writes the files
+		// out of the cached answer file (as the Schneegans generator does).
+		p(`  <Extensions xmlns="https://github.com/eliasthecactus/easypxe">`)
+		for _, f := range files {
+			p(`    <File path="%s">%s</File>`, x(f.path), x(f.body))
+		}
+		p(`  </Extensions>`)
+	}
 	p(`</unattend>`)
 	return b.String()
 }

@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte'
-  import { get, put, post } from '../lib/api.js'
+  import { get, put, post, del } from '../lib/api.js'
   import { t } from '../lib/i18n.svelte.js'
 
   let m = $state(null)
@@ -12,13 +12,28 @@
   let addType = $state('image')
   let images = $state([])
   let profiles = $state([])
+  let installed = $state([])
+  let test = $state({ mac: '', ip: '', firmware: 'uefi', arch: 'x86', manufacturer: '', product: '', serial: '' })
+  let testResult = $state(null)
 
   const types = ['image', 'header', 'local', 'shell', 'reboot', 'custom']
+  const fields = ['manufacturer', 'product', 'serial', 'mac', 'ip', 'firmware', 'arch', 'uuid', 'asset']
+  const actions = ['default', 'boot', 'local', 'menu']
+
+  async function loadInstalled() {
+    try {
+      installed = (await get('/api/installed')).installed
+    } catch (e) {
+      error = e.message
+    }
+  }
 
   onMount(async () => {
     try {
       const [s, im, pr] = await Promise.all([get('/api/settings'), get('/api/images'), get('/api/profiles')])
       m = s.menu
+      m.rules ??= []
+      loadInstalled()
       images = im.images.filter((i) => i.status !== 'error')
       profiles = pr.profiles
       if (!images.length) addType = 'custom'
@@ -76,10 +91,48 @@
     if (m.defaultId === e.id) m.defaultId = m.entries.find((x) => x.enabled)?.id ?? ''
   }
 
+  function addRule() {
+    let n = m.rules.length + 1
+    while (m.rules.some((r) => r.id === `rule-${n}`)) n++
+    const first = m.entries.find((e) => e.enabled && e.type !== 'header')
+    m.rules.push({ id: `rule-${n}`, name: t('rules.newName', { n }), enabled: true, match: [{ field: 'product', value: '' }], action: 'default', entryId: first?.id ?? '', timeoutSec: 0 })
+  }
+
+  function moveRule(i, d) {
+    const j = i + d
+    if (j < 0 || j >= m.rules.length) return
+    const [r] = m.rules.splice(i, 1)
+    m.rules.splice(j, 0, r)
+  }
+
+  async function runTest() {
+    try {
+      testResult = await post('/api/rules/test', { menu: body(), client: test })
+      error = ''
+      errField = ''
+    } catch (err) {
+      error = err.message
+      errField = err.field || ''
+    }
+  }
+
+  async function reinstall(mac) {
+    if (mac === 'all' && !confirm(t('inst.reinstallAllConfirm'))) return
+    try {
+      await del(`/api/installed/${encodeURIComponent(mac)}`)
+      await loadInstalled()
+    } catch (err) {
+      error = err.message
+    }
+  }
+
+  const fmtTime = (s) => new Date(s).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+
   function body() {
     return {
       ...m,
       timeoutSec: Number(m.timeoutSec),
+      rules: m.rules.map((r) => ({ ...r, timeoutSec: Number(r.timeoutSec) || 0, entryId: r.action === 'default' || r.action === 'boot' ? r.entryId : '' })),
       entries: m.entries.map((e) => {
         const o = { id: e.id, label: e.label, type: e.type, enabled: e.enabled, script: e.type === 'custom' ? e.script : '' }
         if (e.type === 'image') Object.assign(o, { imageId: e.imageId, edition: Number(e.edition) || 0, profileId: e.profileId || '', args: e.args || '' })
@@ -137,6 +190,10 @@
             <option value="">{t('common.none')}</option>
             {#each m.entries.filter((e) => e.enabled && e.type !== 'header') as e}<option value={e.id}>{e.label}</option>{/each}
           </select>
+        </label>
+        <label class="field wide check-field">
+          <span><input type="checkbox" bind:checked={m.localAfterInstall} /> {t('rules.localAfterInstall')}</span>
+          <div class="help">{t('rules.localAfterInstallHelp')}</div>
         </label>
       </section>
 
@@ -202,6 +259,99 @@
         </div>
       </section>
 
+      <section class="panel stack">
+        <h2>{t('rules.title')}</h2>
+        <p class="muted small">{t('rules.intro')}</p>
+        {#if m.rules.length === 0}<p class="muted">{t('rules.empty')}</p>{/if}
+        <ol class="entries">
+          {#each m.rules as r, i (r)}
+            <li class:off={!r.enabled}>
+              <div class="row">
+                <label class="row check"><input type="checkbox" bind:checked={r.enabled} /> <span class="sr-only">{t('menu.enabled')}</span></label>
+                <input type="text" bind:value={r.name} aria-label={t('rules.name')} class="label {inv(`rules.${i}.name`)}" maxlength="60" />
+                <button type="button" class="icon" title={t('menu.up')} aria-label={t('menu.up')} onclick={() => moveRule(i, -1)} disabled={i === 0}>↑</button>
+                <button type="button" class="icon" title={t('menu.down')} aria-label={t('menu.down')} onclick={() => moveRule(i, 1)} disabled={i === m.rules.length - 1}>↓</button>
+                <button type="button" class="icon danger" onclick={() => m.rules.splice(i, 1)}>{t('common.delete')}</button>
+              </div>
+              <div class="conds">
+                <span class="small muted">{r.match.length ? t('rules.when') : t('rules.always')}</span>
+                {#each r.match as c, j (c)}
+                  <div class="row cond">
+                    <select bind:value={c.field} aria-label={t('rules.field')} class="addtype {inv(`rules.${i}.match.${j}.field`)}" onchange={() => { if (c.field === 'firmware') c.value = 'uefi'; else if (c.field === 'arch') c.value = 'x86' }}>
+                      {#each fields as f}<option value={f}>{t('rules.field.' + f)}</option>{/each}
+                    </select>
+                    {#if c.field === 'firmware'}
+                      <select bind:value={c.value} class="addtype"><option value="uefi">UEFI</option><option value="bios">BIOS</option></select>
+                    {:else if c.field === 'arch'}
+                      <select bind:value={c.value} class="addtype"><option value="x86">x86 (Intel/AMD)</option><option value="arm64">ARM64</option></select>
+                    {:else}
+                      <input type="text" bind:value={c.value} class="grow {c.field === 'mac' || c.field === 'ip' || c.field === 'uuid' ? 'mono' : ''} {inv(`rules.${i}.match.${j}.value`)}" placeholder={t('rules.ph.' + c.field)} maxlength="500" />
+                    {/if}
+                    <button type="button" class="icon" aria-label={t('common.delete')} title={t('common.delete')} onclick={() => r.match.splice(j, 1)}>✕</button>
+                  </div>
+                {/each}
+                <div><button type="button" class="link" onclick={() => r.match.push({ field: 'product', value: '' })}>+ {t('rules.addCond')}</button></div>
+              </div>
+              <div class="row cond">
+                <span class="small muted">{t('rules.then')}</span>
+                <select bind:value={r.action} class="addtype {inv(`rules.${i}.action`)}">
+                  {#each actions as a}<option value={a}>{t('rules.action.' + a)}</option>{/each}
+                </select>
+                {#if r.action === 'default' || r.action === 'boot'}
+                  <select bind:value={r.entryId} class="addtype {inv(`rules.${i}.entryId`)}" aria-label={t('rules.entry')}>
+                    {#each m.entries.filter((e) => e.enabled && e.type !== 'header') as e}<option value={e.id}>{e.label}</option>{/each}
+                  </select>
+                {/if}
+                {#if r.action === 'default'}
+                  <label class="row small nowrap" title={t('rules.timeoutHelp')}>{t('rules.timeout')} <input type="number" min="0" max="3600" bind:value={r.timeoutSec} aria-label={t('rules.timeoutHelp')} class="num {inv(`rules.${i}.timeoutSec`)}" /> s</label>
+                {/if}
+              </div>
+              {#if r.action === 'boot'}{@const ent = m.entries.find((e) => e.id === r.entryId)}{#if ent?.profileId}<p class="small warn-text">{m.localAfterInstall ? t('rules.bootInstallOk') : t('rules.bootInstallLoop')}</p>{/if}{/if}
+            </li>
+          {/each}
+        </ol>
+        <div class="row"><button type="button" onclick={addRule}>{t('rules.add')}</button></div>
+        <details>
+          <summary>{t('rules.test')}</summary>
+          <p class="help">{t('rules.testHelp')}</p>
+          <div class="fields">
+            <label class="field"><span>{t('rules.field.manufacturer')}</span><input type="text" bind:value={test.manufacturer} placeholder="HP" /></label>
+            <label class="field"><span>{t('rules.field.product')}</span><input type="text" bind:value={test.product} placeholder="HP EliteBook 840 G9" /></label>
+            <label class="field"><span>{t('rules.field.serial')}</span><input type="text" bind:value={test.serial} /></label>
+            <label class="field"><span>{t('rules.field.mac')}</span><input type="text" class="mono" bind:value={test.mac} placeholder="52:54:00:12:34:56" /></label>
+            <label class="field"><span>{t('rules.field.ip')}</span><input type="text" class="mono" bind:value={test.ip} placeholder="10.0.0.50" /></label>
+            <label class="field"><span>{t('rules.field.firmware')}</span><select bind:value={test.firmware}><option value="uefi">UEFI</option><option value="bios">BIOS</option></select></label>
+          </div>
+          <div class="row">
+            <button type="button" onclick={runTest}>{t('rules.runTest')}</button>
+            {#if testResult}
+              <span class="small" role="status">
+                {#if !testResult.reason}{t('rules.result.none')}{:else}{t('rules.result.' + testResult.reason, { rule: testResult.rule })}: {t('rules.action.' + testResult.action)}{testResult.entryLabel ? ', ' + testResult.entryLabel : ''}{/if}
+              </span>
+            {/if}
+          </div>
+        </details>
+      </section>
+
+      <section class="panel stack">
+        <h2>{t('inst.installedTitle')}</h2>
+        <p class="muted small">{m.localAfterInstall ? t('inst.installedIntro') : t('inst.installedOff')}</p>
+        {#if installed.length === 0}<p class="muted">{t('inst.installedEmpty')}</p>{:else}
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>{t('inst.host')}</th><th>{t('inst.mac')}</th><th>{t('inst.entry')}</th><th>{t('inst.time')}</th><th></th></tr></thead>
+              <tbody>
+                {#each installed as pc (pc.mac)}
+                  <tr><td>{pc.host || '-'}</td><td class="mono">{pc.mac}</td><td>{pc.entry || '-'}</td><td>{fmtTime(pc.time)}</td>
+                    <td class="right"><button type="button" onclick={() => reinstall(pc.mac)}>{t('inst.reinstall')}</button></td></tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+          <div class="row"><button type="button" class="danger" onclick={() => reinstall('all')}>{t('inst.reinstallAll')}</button></div>
+        {/if}
+      </section>
+
       {#if error}<div class="notice err" role="alert">{error}</div>{/if}
       <div class="row">
         <button class="primary" type="submit" disabled={busy}>{busy ? t('common.saving') : t('common.save')}</button>
@@ -226,5 +376,14 @@
   .sub { margin-top: 0.6rem; }
   .warn-text { color: var(--warn); margin: 0.4rem 0 0; }
   .entries p.small { margin: 0.4rem 0 0; }
+  .conds { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.5rem 0 0.4rem; }
+  .cond { gap: 0.5rem; align-items: center; }
+  .grow { flex: 1; min-width: 10rem; }
+  .num { width: 5rem !important; }
+  .nowrap { white-space: nowrap; flex-wrap: nowrap; gap: 0.35rem; }
+  .wide { grid-column: 1 / -1; }
+  .right { text-align: right; }
+  button.link { background: none; border: none; color: var(--accent); padding: 0; cursor: pointer; }
+  details summary { cursor: pointer; font-weight: 600; }
   @media (max-width: 760px) { .entries .row { flex-wrap: wrap; } }
 </style>

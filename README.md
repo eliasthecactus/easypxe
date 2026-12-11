@@ -95,9 +95,53 @@ cannot serve DHCP to your LAN. Images for amd64 and arm64.
 4. **Profiles**: create a Windows or Linux profile (language, users,
    keys). The preview shows the answer file it produces.
 5. **Boot menu**: add entries that combine an image (and edition) with a
-   profile. Keep "Boot from local disk" as the default.
+   profile. Keep "Boot from local disk" as the default. Boot rules (below)
+   pick another default or boot for certain PCs.
 6. Boot a PC from the network. For PCs with Secure Boot on, turn on
    **Secure Boot** on the Network page (see below).
+
+## Boot rules and installed PCs
+
+Rules on the Boot menu page decide per PC what happens. The first enabled
+rule whose conditions all match wins; other PCs get the normal menu.
+
+- Conditions: manufacturer, model, serial number, MAC (or prefix), IP
+  (CIDR, address or range), firmware (BIOS/UEFI), architecture, system
+  UUID, asset tag. Values take `*` and `?` and comma separated
+  alternatives, for example model `*EliteBook*, OptiPlex 7*`.
+- Actions: show the menu with an entry preselected (with its own timeout),
+  start an entry right away, boot from the local disk, or show the menu
+  and wait.
+- "Test the rules" shows what a PC would get, before you save.
+
+With **Boot from disk after a successful install** (on by default), a PC
+whose profile reported a finished install boots from its disk on later
+network boots, and so do the restarts during the install. A key press
+still opens the menu. "Reinstall" (Boot menu page or dashboard) gives the
+PC the menu again. Combined with a rule that starts an install right away,
+new PCs install themselves once and then stay on their disk.
+
+## Profiles
+
+Answer files are generated from the form; every choice is a list where
+one exists.
+
+- **Windows**: display language, locale (picks its keyboard), keyboard
+  and time zone from full lists; computer name from a prefix plus random
+  suffix or the serial number; recovery partition; system settings
+  (no automatic BitLocker, Remote Desktop, PowerShell scripts, long paths,
+  Edge first run, widgets, suggestions, Bing in Start); Explorer and
+  taskbar defaults for new users; about 60 apps to remove; a Wi-Fi
+  network; PowerShell scripts during setup, at the first logon and for
+  every new user. The scripts travel inside the answer file and are
+  written to `C:\Windows\Setup\Scripts` (setup log there:
+  `specialize.log`).
+- **Linux** (Ubuntu autoinstall, Debian preseed, kickstart): locale,
+  keyboard, time zone, host name from the serial number, target disk
+  (first or largest non-USB), LVM or plain partitions, LUKS encryption,
+  minimal/server/desktop, mirror and proxy, time servers, automatic
+  security updates, firewall with SSH open, SELinux mode (RHEL family).
+- Expert: replace the generated file with your own.
 
 ## Network modes
 
@@ -196,9 +240,10 @@ docker compose up -d`).
 
 ## Limits
 
-- No per-host settings: every client sees the same menu. This is on
-  purpose.
 - IPv4 only.
+- Restarting or updating easypxe breaks installs that are copying files
+  from it at that moment (Windows Setup over SMB, the RHEL family over
+  HTTP). Click "Reinstall" for those PCs and boot them again.
 - Tested in VMs (Proxmox: SeaBIOS and OVMF); reports from real hardware
   are welcome.
 

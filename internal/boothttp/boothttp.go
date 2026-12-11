@@ -21,9 +21,11 @@ import (
 )
 
 type Handler struct {
-	Files fs.FS         // embedded loaders and wimboot
-	Menu  func() string // current boot.ipxe
-	Hub   *events.Hub
+	Files fs.FS // embedded loaders and wimboot
+	// Menu returns boot.ipxe for a request: the loader stub (menu=false)
+	// or the menu for one PC, with a note for the log.
+	Menu func(r *http.Request, ip string) (body, note string, menu bool)
+	Hub  *events.Hub
 	// Render serves generated files (install.cmd, answer files). ok=false: not ours.
 	Render func(p string, r *http.Request) (body, contentType string, ok bool)
 	// Disk maps a path to a file of an imported image. ok=false: not ours.
@@ -32,8 +34,8 @@ type Handler struct {
 	Clients *clients.Tracker
 	// Label names a menu entry for the log ("" if unknown).
 	Label func(entry string) string
-	// Local reports whether an entry boots from the local disk.
-	Local func(entry string) bool
+	// Choice says what kind of entry a client chose.
+	Choice func(entry string) clients.Choice
 
 	mu      sync.Mutex
 	reports map[string][]time.Time
@@ -60,11 +62,19 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		body := h.Menu()
+		body, note, full := h.Menu(r, ip)
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
-		if r.Method == http.MethodGet {
-			h.Hub.Info("http", "", ip, "boot menu sent")
+		if r.Method == http.MethodGet && full {
+			mac := ""
+			if m, err := net.ParseMAC(r.URL.Query().Get("mac")); err == nil {
+				mac = m.String()
+			}
+			if note != "" {
+				h.Hub.Info("http", mac, ip, "boot menu sent (%s)", clip(note, 120))
+			} else {
+				h.Hub.Info("http", mac, ip, "boot menu sent")
+			}
 			h.Clients.Seen(ip, clients.StageMenu, "")
 		}
 		http.ServeContent(w, r, "boot.ipxe", time.Time{}, strings.NewReader(body))
@@ -248,7 +258,11 @@ func (h *Handler) hello(w http.ResponseWriter, r *http.Request, ip string) {
 		}
 	}
 	h.Hub.Info("http", mac.String(), ip, "chose %q", clip(label, 80))
-	h.Clients.Chose(mac.String(), ip, entry, h.Local != nil && h.Local(entry))
+	kind := clients.ChoseOther
+	if h.Choice != nil {
+		kind = h.Choice(entry)
+	}
+	h.Clients.Chose(mac.String(), ip, entry, kind)
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	_, _ = io.WriteString(w, "ok\n")
 }

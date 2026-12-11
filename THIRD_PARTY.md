@@ -24,6 +24,13 @@ distribution's package sources.
 The iPXE and wimboot binaries come from the official release archives and are verified by
 SHA-256 in `scripts/fetch-assets.sh`.
 
+The Windows profile lists in `internal/profiles/winlists/windows.json`
+(locales, keyboard layouts, time zones, display languages, removable apps)
+are taken from Christoph Schneegans' unattend generator, MIT licence,
+"Copyright (c) 2024-2025 Christoph Schneegans",
+https://github.com/cschneegans/unattend-generator. The way scripts travel
+inside the answer file (`<Extensions>`) follows the same project.
+
 Go modules used by easypxe (all permissive licences): insomniacslk/dhcp
 (BSD-3-Clause), pin/tftp (MIT), modernc.org/sqlite (BSD-3-Clause),
 golang.org/x/sys and x/net (BSD-3-Clause). Web UI: Svelte (MIT), Vite (MIT).

@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte'
-  import { get, post } from '../lib/api.js'
+  import { get, post, del } from '../lib/api.js'
   import { t } from '../lib/i18n.svelte.js'
   import { fmtUptime, fmtSize, fmtTime } from '../lib/format.js'
   import { openStream } from '../lib/stream.js'
@@ -10,15 +10,38 @@
   let error = $state('')
   let events = $state([])
   let clients = $state([])
+  let installed = $state(new Set())
+  let localAfterInstall = $state(false)
   let scanning = $state(false)
 
   async function load() {
     try {
-      ;[status, clients] = await Promise.all([get('/api/status'), get('/api/clients')])
+      let inst
+      ;[status, clients, inst] = await Promise.all([get('/api/status'), get('/api/clients'), get('/api/installed')])
+      installed = new Set(inst.installed.map((i) => i.mac))
+      localAfterInstall = inst.localAfterInstall
       error = ''
     } catch (e) {
       error = e.message
     }
+  }
+
+  async function reinstall(mac) {
+    try {
+      await del(`/api/installed/${encodeURIComponent(mac)}`)
+      await load()
+    } catch (e) {
+      error = e.message
+    }
+  }
+
+  // The server notes why a PC got its menu (see app/rules.go).
+  function ruleText(note) {
+    if (!note) return ''
+    if (note.startsWith('installed')) return t('rules.result.installed')
+    if (note.startsWith('install running')) return t('rules.result.pending')
+    const m = /^rule "(.*)"$/.exec(note)
+    return m ? t('rules.result.rule', { rule: m[1] }) : note
   }
 
   async function scanNow() {
@@ -146,14 +169,17 @@
             <tbody>
               {#each clients.slice(0, 15) as c (c.mac || c.ip)}
                 <tr>
-                  <td class="mono nowrap">{c.mac || '-'}<br /><span class="muted">{c.ip || ''}</span></td>
+                  <td class="nowrap"><span class="mono">{c.mac || '-'}</span><br /><span class="muted mono">{c.ip || ''}</span>
+                    {#if c.model || c.serial}<br /><span class="muted small">{[c.model, c.serial].filter(Boolean).join(', ')}</span>{/if}</td>
                   <td class="nowrap">{c.firmware || '-'}</td>
                   <td>
                     <span class="badge {c.stage === 'finished' ? 'ok' : 'neutral'}">{t('stage.' + c.stage)}</span>
                     {#if c.entryLabel || c.entry}<span>{c.entryLabel || c.entry}</span>{/if}
                     {#if c.detail}<span class="muted small mono">{c.detail}</span>{/if}
+                    {#if c.rule}<br /><span class="muted small">{ruleText(c.rule)}</span>{/if}
                   </td>
-                  <td>{#if c.installed}{c.host || ''}<br /><span class="muted small">{fmtTime(c.installed)}</span>{:else}-{/if}</td>
+                  <td>{#if c.installed}{c.host || ''}<br /><span class="muted small">{fmtTime(c.installed)}</span>{:else}-{/if}
+                    {#if localAfterInstall && installed.has(c.mac)}<br /><button type="button" class="small" title={t('inst.installedIntro')} onclick={() => reinstall(c.mac)}>{t('inst.reinstall')}</button>{/if}</td>
                   <td class="nowrap small">{fmtTime(c.last)}</td>
                 </tr>
               {/each}

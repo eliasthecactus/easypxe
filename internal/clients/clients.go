@@ -35,8 +35,16 @@ type Client struct {
 	Detail    string     `json:"detail,omitempty"` // last file or step
 	Host      string     `json:"host,omitempty"`   // name from the last install report
 	Installed *time.Time `json:"installed,omitempty"`
-	First     time.Time  `json:"first"`
-	Last      time.Time  `json:"last"`
+	Model     string     `json:"model,omitempty"`  // SMBIOS manufacturer and product
+	Serial    string     `json:"serial,omitempty"` // SMBIOS serial number
+	Rule      string     `json:"rule,omitempty"`   // boot rule or decision of the last menu
+	// Pending is the automatic install started on this PC and not yet
+	// reported finished (with "boot from disk after the install", the PC
+	// boots from its disk meanwhile: Windows Setup reboots several times).
+	Pending      string     `json:"pending,omitempty"`
+	PendingSince *time.Time `json:"pendingSince,omitempty"`
+	First        time.Time  `json:"first"`
+	Last         time.Time  `json:"last"`
 
 	installing time.Time // last time an installer fetched its files
 	localUntil time.Time // chose "local disk": firmware boot requests are not answered until then
@@ -175,7 +183,18 @@ func (t *Tracker) Seen(ip, stage, detail string) {
 
 // Chose records the menu entry a client picked (iPXE tells us its MAC).
 // local is true for a "boot from local disk" entry.
-func (t *Tracker) Chose(mac, ip, entry string, local bool) {
+// Choice is the kind of menu entry a client chose.
+type Choice int
+
+const (
+	ChoseOther     Choice = iota
+	ChoseLocal            // boot from disk, chosen in the menu
+	ChoseAutoLocal        // boot from disk, decided by easypxe (keeps a pending install)
+	ChoseInstall          // an automatic install (image with a profile)
+)
+
+// Chose records the menu entry a client chose.
+func (t *Tracker) Chose(mac, ip, entry string, kind Choice) {
 	if t == nil || mac == "" {
 		return
 	}
@@ -185,13 +204,69 @@ func (t *Tracker) Chose(mac, ip, entry string, local bool) {
 	c := t.get(mac)
 	c.MAC = mac
 	t.setIP(mac, ip)
-	c.Entry = entry
 	now := t.now()
+	c.Entry = entry
 	c.Stage, c.Detail, c.Last = StageBooting, "", now
+	if kind == ChoseAutoLocal && c.Pending != "" {
+		// a restart during an install: the install goes on from the disk
+		c.Entry, c.Stage, c.Detail = c.Pending, StageInstalling, "local disk"
+	}
 	c.localUntil = time.Time{}
-	if local {
+	switch kind {
+	case ChoseLocal, ChoseAutoLocal:
 		c.localUntil = now.Add(LocalSkip)
 	}
+	switch kind {
+	case ChoseInstall:
+		c.Pending, c.PendingSince = entry, &now
+	case ChoseAutoLocal:
+	default:
+		c.Pending, c.PendingSince = "", nil
+	}
+}
+
+// PendingInstall reports the automatic install running on mac, if one
+// started less than installWindow ago and did not report back yet.
+func (t *Tracker) PendingInstall(mac string) (string, bool) {
+	if t == nil || mac == "" {
+		return "", false
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	c := t.byID[mac]
+	if c == nil || c.Pending == "" || c.PendingSince == nil || t.now().Sub(*c.PendingSince) > installWindow {
+		return "", false
+	}
+	return c.Pending, true
+}
+
+// ClearPending forgets the pending install of mac ("" = of all clients).
+func (t *Tracker) ClearPending(mac string) {
+	if t == nil {
+		return
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for k, c := range t.byID {
+		if (mac == "" || k == mac) && c.Pending != "" {
+			c.Pending, c.PendingSince = "", nil
+			t.version++
+		}
+	}
+}
+
+// Describe stores what iPXE reported about a client when it loaded the menu.
+func (t *Tracker) Describe(mac, ip, model, serial, rule string) {
+	if t == nil || mac == "" {
+		return
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.version++
+	c := t.get(mac)
+	c.MAC = mac
+	t.setIP(mac, ip)
+	c.Model, c.Serial, c.Rule = model, serial, rule
 }
 
 // SkipBoot reports whether the firmware boot requests of mac should stay
@@ -228,8 +303,14 @@ func (t *Tracker) finished(ip, host string) Client {
 	key, ok := t.byIP[ip]
 	if !ok {
 		var best *Client
+		since := func(c *Client) time.Time {
+			if c.PendingSince != nil && c.PendingSince.After(c.installing) {
+				return *c.PendingSince
+			}
+			return c.installing
+		}
 		for k, c := range t.byID {
-			if !c.installing.IsZero() && now.Sub(c.installing) < installWindow && (best == nil || c.installing.After(best.installing)) {
+			if s := since(c); !s.IsZero() && now.Sub(s) < installWindow && (best == nil || s.After(since(best))) {
 				best, key = c, k
 			}
 		}
@@ -240,6 +321,7 @@ func (t *Tracker) finished(ip, host string) Client {
 	c := t.get(key)
 	c.Stage, c.Detail, c.Last, c.Host, c.Installed = StageFinished, "", now, host, &now
 	c.installing = time.Time{}
+	c.Pending, c.PendingSince = "", nil
 	if c.IP == "" {
 		c.IP = ip
 	}
