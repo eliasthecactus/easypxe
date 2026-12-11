@@ -1,0 +1,10 @@
+.git
+web/node_modules
+web/dist
+spike
+internal/assets/files/*
+!internal/assets/files/.keep
+*.md
+!README.md
+dist
+bin

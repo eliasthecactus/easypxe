@@ -1,0 +1,12 @@
+spike/bin/
+/data/
+.DS_Store
+._*
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+internal/assets/files/*
+!internal/assets/files/.keep
+bin/
+/dist/
+/spike/
