@@ -20,7 +20,7 @@ ARG TARGETOS=linux
 ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/easypxe ./cmd/easypxe
 
-FROM alpine:3.22
+FROM alpine:3.25
 # samba: the read-only share Windows Setup installs from; 7zip: ISO import
 RUN apk add --no-cache ca-certificates tzdata samba-server samba-common-tools 7zip \
  && rm -f /etc/samba/smb.conf
