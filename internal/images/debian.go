@@ -3,8 +3,6 @@ package images
 import (
 	"bufio"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"io"
 	"net/http"
@@ -19,6 +17,12 @@ var DebianMirror = "https://deb.debian.org/debian"
 // fetchDebian downloads linux + initrd.gz of the netboot installer and checks
 // them against the release's SHA256SUMS.
 func (m *Manager) fetchDebian(ctx context.Context, id, release, dir string) error {
+	files := []string{"netboot/debian-installer/amd64/linux", "netboot/debian-installer/amd64/initrd.gz", debianShim}
+	return m.fetchDebianFiles(ctx, id, release, dir, files)
+}
+
+// fetchDebianFiles downloads files of the netboot installer into dir.
+func (m *Manager) fetchDebianFiles(ctx context.Context, id, release, dir string, files []string) error {
 	base := fmt.Sprintf("%s/dists/%s/main/installer-amd64/current/images/", DebianMirror, release)
 	m.setProgress(id, "download", 0)
 	sums, err := m.get(ctx, base+"SHA256SUMS")
@@ -33,14 +37,12 @@ func (m *Manager) fetchDebian(ctx context.Context, id, release, dir string) erro
 			want[strings.TrimPrefix(f[1], "./")] = f[0]
 		}
 	}
-	files := []string{"netboot/debian-installer/amd64/linux", "netboot/debian-installer/amd64/initrd.gz"}
 	for n, f := range files {
 		b, err := m.get(ctx, base+f)
 		if err != nil {
 			return err
 		}
-		sum := sha256.Sum256(b)
-		if w := want[f]; w == "" || w != hex.EncodeToString(sum[:]) {
+		if w := want[f]; w == "" || w != sha256Hex(b) {
 			return fmt.Errorf("checksum mismatch for %s", f)
 		}
 		if err := os.WriteFile(filepath.Join(dir, filepath.Base(f)), b, 0o644); err != nil {

@@ -22,6 +22,7 @@ type Config struct {
 	TLS           bool
 	TLSCert       string
 	TLSKey        string
+	UpdateCheck   bool // ask GitHub once a day for a newer release
 }
 
 // MinPasswordLength is enforced on EASYPXE_ADMIN_PASSWORD.
@@ -65,6 +66,14 @@ func Load() (*Config, error) {
 		c.TLS = false
 	default:
 		return nil, errors.New("EASYPXE_TLS must be on or off")
+	}
+	switch strings.ToLower(env("EASYPXE_UPDATE_CHECK", "on")) {
+	case "on", "true", "1", "yes":
+		c.UpdateCheck = true
+	case "off", "false", "0", "no":
+		c.UpdateCheck = false
+	default:
+		return nil, errors.New("EASYPXE_UPDATE_CHECK must be on or off")
 	}
 	if (c.TLSCert == "") != (c.TLSKey == "") {
 		return nil, errors.New("set both EASYPXE_TLS_CERT and EASYPXE_TLS_KEY, or neither")

@@ -33,6 +33,7 @@ import (
 	"github.com/eliasthecactus/easypxe/internal/store"
 	"github.com/eliasthecactus/easypxe/internal/tftpd"
 	"github.com/eliasthecactus/easypxe/internal/tlsutil"
+	"github.com/eliasthecactus/easypxe/internal/update"
 )
 
 type App struct {
@@ -57,11 +58,16 @@ type App struct {
 	// netWaitLogged is the network error last logged while waiting for
 	// the interface ("" when the network is fine)
 	netWaitLogged string
-	lastNet       string // JSON of the last applied network settings
-	net           netinfo.Resolved
-	netErr        string
-	bootHTTPErr   string
-	uiErr         string
+
+	updates *update.Checker
+
+	saveMu       sync.Mutex
+	savedClients uint64 // tracker version last saved
+	lastNet      string // JSON of the last applied network settings
+	net          netinfo.Resolved
+	netErr       string
+	bootHTTPErr  string
+	uiErr        string
 }
 
 func New(cfg *config.Config, version string) (*App, error) {
@@ -100,7 +106,15 @@ func New(cfg *config.Config, version string) (*App, error) {
 		auth:   auth.New(cfg.AdminUser, cfg.AdminPassword, cfg.TLS),
 		images: im, profiles: pm, smb: smb.New(cfg.DataDir, im.Dir(), st, hub),
 		clients: clients.New(),
+		updates: update.New(version, cfg.UpdateCheck),
 	}
+	var saved json.RawMessage
+	if found, err := st.GetJSON(clientsKey, &saved); err == nil && found {
+		if err := a.clients.Restore(saved); err != nil {
+			log.Printf("boot clients: %v", err)
+		}
+	}
+	a.clients.OnFinished = a.recordInstall
 	a.dhcp.Clients = a.clients
 	a.tftp.Clients = a.clients
 	sm.Check = a.checkMenu
@@ -124,7 +138,7 @@ func (a *App) dhcpConfig(s settings.Settings) (dhcp.Config, error) {
 	}
 	return dhcp.Config{
 		Mode: n.Mode, Iface: r.Iface, ServerIP: r.IP, BootPort: a.cfg.BootPort,
-		EFILoader: n.EFILoader, Full: n.Full, OwnMAC: own,
+		EFILoader: n.EFILoader, SecureBoot: n.SecureBoot, Full: n.Full, OwnMAC: own,
 	}, err
 }
 
@@ -209,6 +223,16 @@ func (a *App) Run() error {
 			a.runScan()
 		}
 	}()
+	go func() {
+		t := time.NewTicker(10 * time.Second)
+		defer t.Stop()
+		for range t.C {
+			a.saveClients()
+		}
+	}()
+	runCtx, stopRun := context.WithCancel(context.Background())
+	defer stopRun()
+	go a.updates.Run(runCtx)
 	a.tftp.Start(a.cfg.TFTPPort)
 	a.smb.Start()
 	if !a.images.Has7z() {
@@ -218,7 +242,7 @@ func (a *App) Run() error {
 	boot := &http.Server{
 		Addr: fmt.Sprintf(":%d", a.cfg.BootPort),
 		Handler: &boothttp.Handler{Files: assets.FS, Menu: a.renderMenu, Hub: a.hub, Render: a.renderBoot, Disk: a.diskFile,
-			Clients: a.clients, Label: a.entryLabel},
+			Clients: a.clients, Label: a.entryLabel, Local: a.entryIsLocal},
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {
@@ -305,5 +329,35 @@ func (a *App) Run() error {
 	a.dhcp.Stop()
 	a.tftp.Stop()
 	a.smb.Stop()
+	a.saveClients()
 	return nil
+}
+
+// clientsKey stores the boot clients list, so it survives a restart.
+const clientsKey = "clients"
+
+// saveClients stores the boot clients list when it changed.
+func (a *App) saveClients() {
+	a.saveMu.Lock()
+	defer a.saveMu.Unlock()
+	if v := a.clients.Version(); v == a.savedClients {
+		return
+	}
+	b, v := a.clients.Snapshot()
+	if err := a.st.PutJSON(clientsKey, json.RawMessage(b)); err != nil {
+		log.Printf("save boot clients: %v", err)
+		return
+	}
+	a.savedClients = v
+}
+
+// recordInstall adds a finished install to the history.
+func (a *App) recordInstall(c clients.Client) {
+	in := store.Install{Time: time.Now(), MAC: c.MAC, IP: c.IP, Host: c.Host, Entry: a.entryLabel(c.Entry), Firmware: c.Firmware}
+	if c.Installed != nil {
+		in.Time = *c.Installed
+	}
+	if err := a.st.AddInstall(in); err != nil {
+		a.hub.Error("system", c.MAC, c.IP, "install history: %v", err)
+	}
 }

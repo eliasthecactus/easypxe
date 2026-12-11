@@ -71,7 +71,7 @@ func (s *Service) Apply(cfg Config) error {
 	if cfg.ServerIP == nil {
 		return s.fail(errors.New("no server IP"))
 	}
-	r := &responder{cfg: cfg, now: time.Now}
+	r := &responder{cfg: cfg, now: time.Now, skip: s.Clients.SkipBoot}
 	if cfg.Mode == settings.ModeFull {
 		f := cfg.Full
 		p, err := newPool(net.ParseIP(f.RangeStart), net.ParseIP(f.RangeEnd),

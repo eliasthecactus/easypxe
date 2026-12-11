@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/eliasthecactus/easypxe/internal/assets"
 	"github.com/eliasthecactus/easypxe/internal/clients"
 	"github.com/eliasthecactus/easypxe/internal/events"
 )
@@ -31,6 +32,8 @@ type Handler struct {
 	Clients *clients.Tracker
 	// Label names a menu entry for the log ("" if unknown).
 	Label func(entry string) string
+	// Local reports whether an entry boots from the local disk.
+	Local func(entry string) bool
 
 	mu      sync.Mutex
 	reports map[string][]time.Time
@@ -97,7 +100,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	f, err := h.Files.Open(p)
 	if err != nil || p == "" || p == "VERSIONS" || strings.HasPrefix(path.Base(p), ".") {
-		if !strings.HasSuffix(p, "autoexec.ipxe") {
+		if !assets.Optional(p) {
 			h.Hub.Warn("http", "", ip, "GET /%s: not found", p)
 		}
 		http.NotFound(w, r)
@@ -127,7 +130,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // bootFiles are logged; other image files (thousands of packages) are not.
 var bootFiles = map[string]bool{"boot.wim": true, "bcd": true, "boot.sdi": true, "vmlinuz": true,
-	"initrd": true, "initrd.img": true, "initrd.gz": true, "linux": true, "filesystem.squashfs": true}
+	"initrd": true, "initrd.img": true, "initrd.gz": true, "linux": true, "filesystem.squashfs": true,
+	"bootx64.efi": true, "bootnetx64.efi": true} // the last two: Secure Boot shims
 
 // firstRanged reports whether ip has not read p with ranges in the last 10 minutes
 // (sanboot reads an ISO in thousands of range requests; log it once).
@@ -244,7 +248,7 @@ func (h *Handler) hello(w http.ResponseWriter, r *http.Request, ip string) {
 		}
 	}
 	h.Hub.Info("http", mac.String(), ip, "chose %q", clip(label, 80))
-	h.Clients.Chose(mac.String(), ip, entry)
+	h.Clients.Chose(mac.String(), ip, entry, h.Local != nil && h.Local(entry))
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	_, _ = io.WriteString(w, "ok\n")
 }

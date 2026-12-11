@@ -50,6 +50,8 @@ type Image struct {
 	Editions []Edition `json:"editions,omitempty"`
 	Kernel   string    `json:"kernel,omitempty"` // live: kernel and initrd inside the image dir
 	Initrd   string    `json:"initrd,omitempty"`
+	Shim     string    `json:"shim,omitempty"`    // Linux: the distribution's signed shim (Secure Boot)
+	ShimGen  int       `json:"shimGen,omitempty"` // its SBAT generation (below MinShimGen: revoked)
 	Note     string    `json:"note,omitempty"`
 	Size     int64     `json:"size"`
 	Created  time.Time `json:"created"`
@@ -149,6 +151,7 @@ func New(dataDir string, st *store.Store, hub *events.Hub) (*Manager, error) {
 	m.cleanUploads(24 * time.Hour)
 	m.save()
 	go m.worker()
+	go m.addShims()
 	return m, nil
 }
 
@@ -442,7 +445,14 @@ func (m *Manager) process(ctx context.Context, j job) error {
 		if err := m.fetchDebian(ctx, j.id, j.release, tmp); err != nil {
 			return err
 		}
-		m.update(j.id, func(i *Image) { i.Kind, i.Arch, i.Version = KindDebian, "x64", debianReleases[j.release] })
+		shim := findShim(tmp)
+		gen := 0
+		if shim != "" {
+			gen = shimGeneration(filepath.Join(tmp, shim))
+		}
+		m.update(j.id, func(i *Image) {
+			i.Kind, i.Arch, i.Version, i.Shim, i.ShimGen = KindDebian, "x64", debianReleases[j.release], shim, gen
+		})
 		return os.Rename(tmp, final)
 	}
 	src := j.src
@@ -499,6 +509,11 @@ func (m *Manager) process(ctx context.Context, j job) error {
 		}
 	}
 	img := Image{Kind: d.kind, Note: d.note, Kernel: d.kernel, Initrd: d.initrd}
+	if linuxKind(d.kind) {
+		if img.Shim = findShim(tmp); img.Shim != "" {
+			img.ShimGen = shimGeneration(filepath.Join(tmp, img.Shim))
+		}
+	}
 	if err := describe(&img, tmp); err != nil {
 		return err
 	}
@@ -524,7 +539,7 @@ func (m *Manager) process(ctx context.Context, j job) error {
 	base := strings.TrimSuffix(filepath.Base(src), filepath.Ext(src))
 	m.update(j.id, func(i *Image) {
 		i.Kind, i.Arch, i.Version, i.Editions = img.Kind, img.Arch, img.Version, img.Editions
-		i.Kernel, i.Initrd = img.Kernel, img.Initrd
+		i.Kernel, i.Initrd, i.Shim, i.ShimGen = img.Kernel, img.Initrd, img.Shim, img.ShimGen
 		i.Note = firstNonEmpty(d.note, img.Note)
 		if i.Name == "" {
 			i.Name = firstNonEmpty(img.autoName, strings.TrimSuffix(filepath.Base(i.Source), filepath.Ext(i.Source)), base)

@@ -13,6 +13,7 @@ import (
 
 	"github.com/pin/tftp/v3"
 
+	"github.com/eliasthecactus/easypxe/internal/assets"
 	"github.com/eliasthecactus/easypxe/internal/clients"
 	"github.com/eliasthecactus/easypxe/internal/events"
 	"github.com/eliasthecactus/easypxe/internal/portcheck"
@@ -63,8 +64,7 @@ func (s *Server) read(name string, rf io.ReaderFrom) error {
 	p := clean(name)
 	f, err := s.files.Open(p)
 	if p == "" || err != nil {
-		// iPXE probes autoexec.ipxe on every boot; not worth a log line.
-		if !strings.HasSuffix(p, "autoexec.ipxe") {
+		if !assets.Optional(p) {
 			s.hub.Warn("tftp", "", ip, "%s: not found", name)
 		}
 		return fmt.Errorf("file not found")

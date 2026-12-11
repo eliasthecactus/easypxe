@@ -17,6 +17,7 @@ type lookup struct{ a *App }
 
 func (l lookup) Image(id string) (images.Image, bool)       { return l.a.images.Get(id) }
 func (l lookup) Profile(id string) (profiles.Profile, bool) { return l.a.profiles.Get(id) }
+func (l lookup) SecureBoot() bool                           { return l.a.settings.Get().Network.SecureBoot }
 
 func (a *App) renderMenu() string {
 	return menu.Render(a.settings.Get().Menu, a.bootURL(), lookup{a})

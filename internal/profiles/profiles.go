@@ -432,3 +432,90 @@ func RandomSuffix(n int) string {
 	}
 	return string(b)
 }
+
+var (
+	hashRe  = regexp.MustCompile(`^\$[0-9a-z]{1,3}\$[./A-Za-z0-9$=]{8,200}$`)
+	refIDRe = regexp.MustCompile(`^[0-9a-f]{8}$`)
+)
+
+// CheckImport validates profiles from a backup without storing them and
+// returns them prepared (Linux passwords hashed).
+func (m *Manager) CheckImport(in []Profile) ([]Profile, error) {
+	if len(in) > 200 {
+		return nil, verr("profiles", "at most 200 profiles")
+	}
+	out := make([]Profile, 0, len(in))
+	for i, p := range in {
+		if p.Linux != nil {
+			l := *p.Linux
+			p.Linux = &l
+			if l.Password == "" && l.PasswordHash != "" && !hashRe.MatchString(l.PasswordHash) {
+				return nil, verr(fmt.Sprintf("profiles.%d.linux.passwordHash", i), "not a password hash")
+			}
+		}
+		if p.Windows != nil {
+			w := *p.Windows
+			p.Windows = &w
+		}
+		keepID := p.ID
+		if !refIDRe.MatchString(keepID) {
+			keepID = ""
+		}
+		p.ID = "" // Prepare must not take the password hash of a profile here
+		if err := m.Prepare(&p); err != nil {
+			if ve, ok := err.(*ValidationError); ok {
+				return nil, verr(fmt.Sprintf("profiles.%d (%s).%s", i, p.Name, ve.Field), "%s", ve.Msg)
+			}
+			return nil, err
+		}
+		p.ID = keepID
+		out = append(out, p)
+	}
+	return out, nil
+}
+
+// Import adds or replaces profiles from a backup. A profile keeps its ID
+// unless a profile of another kind has it here; then it gets a new one.
+// The result maps backup IDs to the IDs used here. Nothing is stored when
+// one profile is invalid.
+func (m *Manager) Import(in []Profile) (map[string]string, error) {
+	prepared, err := m.CheckImport(in)
+	if err != nil {
+		return nil, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	ids := map[string]string{}
+	next := append([]Profile{}, m.list...)
+	for _, p := range prepared {
+		orig := p.ID
+		idx := -1
+		for i := range next {
+			if p.ID != "" && next[i].ID == p.ID {
+				idx = i
+			}
+		}
+		if idx >= 0 && next[idx].Kind != p.Kind {
+			idx, p.ID = -1, ""
+		}
+		if p.ID == "" {
+			p.ID = newID()
+		}
+		if idx >= 0 {
+			next[idx] = p
+		} else {
+			if len(next) >= 200 {
+				return nil, verr("profiles", "at most 200 profiles")
+			}
+			next = append(next, p)
+		}
+		if orig != "" {
+			ids[orig] = p.ID
+		}
+	}
+	if err := m.st.PutJSON(storeKey, next); err != nil {
+		return nil, err
+	}
+	m.list = next
+	return ids, nil
+}

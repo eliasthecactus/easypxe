@@ -1,9 +1,10 @@
 // Package clients follows boot clients through the steps of a network boot
 // (DHCP, loader, menu, chosen entry, installer, finished) for the dashboard.
-// It is kept in memory only.
+// Snapshot and Restore let the app keep the list across restarts.
 package clients
 
 import (
+	"encoding/json"
 	"sort"
 	"sync"
 	"time"
@@ -38,7 +39,13 @@ type Client struct {
 	Last      time.Time  `json:"last"`
 
 	installing time.Time // last time an installer fetched its files
+	localUntil time.Time // chose "local disk": firmware boot requests are not answered until then
 }
+
+// LocalSkip is how long the firmware boot requests of a client that chose
+// "local disk" stay unanswered. On UEFI, iPXE's exit hands back to the
+// firmware, which would otherwise try the next network boot option first.
+const LocalSkip = time.Minute
 
 // An install report is linked to the client that started an installer
 // within this time, when it comes from an address we do not know.
@@ -49,6 +56,12 @@ type Tracker struct {
 	now  func() time.Time
 	byID map[string]*Client // MAC, or "ip:"+IP while the MAC is unknown
 	byIP map[string]string  // IP -> key in byID
+	// version counts changes, so the app saves only when something changed
+	version uint64
+
+	// OnFinished, if set, is called (outside the lock) for every install
+	// report with the client it was linked to.
+	OnFinished func(Client)
 }
 
 func New() *Tracker {
@@ -122,6 +135,7 @@ func (t *Tracker) keyForIP(ip string) string {
 }
 
 func (t *Tracker) advance(c *Client, stage, detail string) {
+	t.version++
 	now := t.now()
 	if stage == StageInstalling {
 		c.installing = now
@@ -160,18 +174,36 @@ func (t *Tracker) Seen(ip, stage, detail string) {
 }
 
 // Chose records the menu entry a client picked (iPXE tells us its MAC).
-func (t *Tracker) Chose(mac, ip, entry string) {
+// local is true for a "boot from local disk" entry.
+func (t *Tracker) Chose(mac, ip, entry string, local bool) {
 	if t == nil || mac == "" {
 		return
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	t.version++
 	c := t.get(mac)
 	c.MAC = mac
 	t.setIP(mac, ip)
 	c.Entry = entry
 	now := t.now()
 	c.Stage, c.Detail, c.Last = StageBooting, "", now
+	c.localUntil = time.Time{}
+	if local {
+		c.localUntil = now.Add(LocalSkip)
+	}
+}
+
+// SkipBoot reports whether the firmware boot requests of mac should stay
+// unanswered because it just chose to boot from its local disk.
+func (t *Tracker) SkipBoot(mac string) bool {
+	if t == nil || mac == "" {
+		return false
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	c := t.byID[mac]
+	return c != nil && t.now().Before(c.localUntil)
 }
 
 // Finished records an install report from ip.
@@ -180,7 +212,16 @@ func (t *Tracker) Finished(ip, host string) {
 		return
 	}
 	t.mu.Lock()
-	defer t.mu.Unlock()
+	c := t.finished(ip, host)
+	cb := t.OnFinished
+	t.mu.Unlock()
+	if cb != nil {
+		cb(c)
+	}
+}
+
+func (t *Tracker) finished(ip, host string) Client {
+	t.version++
 	// The installed system may have a new address: fall back to the
 	// client that started an installer most recently.
 	now := t.now()
@@ -199,6 +240,10 @@ func (t *Tracker) Finished(ip, host string) {
 	c := t.get(key)
 	c.Stage, c.Detail, c.Last, c.Host, c.Installed = StageFinished, "", now, host, &now
 	c.installing = time.Time{}
+	if c.IP == "" {
+		c.IP = ip
+	}
+	return *c
 }
 
 // List returns the clients, most recent first.
@@ -215,4 +260,57 @@ func (t *Tracker) List() []Client {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Last.After(out[j].Last) })
 	return out
+}
+
+// record is what Snapshot keeps of a client, private fields included.
+type record struct {
+	Key string `json:"key"`
+	Client
+	Installing time.Time `json:"installing,omitempty"`
+}
+
+// Snapshot returns the clients as JSON and a version number that changes
+// with every update (save only when it differs from the last one saved).
+func (t *Tracker) Snapshot() ([]byte, uint64) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	recs := make([]record, 0, len(t.byID))
+	for k, c := range t.byID {
+		recs = append(recs, record{Key: k, Client: *c, Installing: c.installing})
+	}
+	sort.Slice(recs, func(i, j int) bool { return recs[i].Key < recs[j].Key })
+	b, _ := json.Marshal(recs)
+	return b, t.version
+}
+
+// Version changes with every update.
+func (t *Tracker) Version() uint64 {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.version
+}
+
+// Restore loads clients saved with Snapshot (at startup).
+func (t *Tracker) Restore(b []byte) error {
+	var recs []record
+	if err := json.Unmarshal(b, &recs); err != nil {
+		return err
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for _, r := range recs {
+		if r.Key == "" {
+			continue
+		}
+		c := r.Client
+		c.installing = r.Installing
+		t.byID[r.Key] = &c
+		if c.IP != "" {
+			t.byIP[c.IP] = r.Key
+		}
+	}
+	for len(t.byID) > maxClients {
+		t.prune()
+	}
+	return nil
 }

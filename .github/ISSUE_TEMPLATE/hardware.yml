@@ -1,0 +1,31 @@
+name: Works on my hardware
+description: Report a PC, VM or network where easypxe worked (or not)
+labels: [hardware report]
+body:
+  - type: input
+    id: version
+    attributes: { label: easypxe version }
+    validations: { required: true }
+  - type: input
+    id: client
+    attributes:
+      label: Client
+      placeholder: "Lenovo ThinkPad T14 Gen 4, UEFI, Secure Boot on"
+    validations: { required: true }
+  - type: input
+    id: network
+    attributes:
+      label: Network
+      placeholder: "UniFi switch, DHCP from Windows Server, proxyDHCP mode"
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked?
+      options:
+        - label: Boot menu
+        - label: Windows install
+        - label: Linux install
+        - label: Live system or ISO
+  - type: textarea
+    id: notes
+    attributes: { label: Notes }

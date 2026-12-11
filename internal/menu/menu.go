@@ -16,6 +16,9 @@ type Lookup interface {
 	Profile(id string) (profiles.Profile, bool)
 }
 
+// secureBooter is implemented by a Lookup when Secure Boot loaders are on.
+type secureBooter interface{ SecureBoot() bool }
+
 type none struct{}
 
 func (none) Image(string) (images.Image, bool)       { return images.Image{}, false }
@@ -78,7 +81,11 @@ func Render(m settings.Menu, bootURL string, lk Lookup) string {
 			}
 			w("goto failed")
 		case settings.EntryImage:
-			imageEntry(w, e, lk)
+			sb := false
+			if s, ok := lk.(secureBooter); ok {
+				sb = s.SecureBoot()
+			}
+			imageEntry(w, e, lk, sb)
 		}
 	}
 	w("")
@@ -94,7 +101,7 @@ func Render(m settings.Menu, bootURL string, lk Lookup) string {
 	return b.String()
 }
 
-func imageEntry(w func(string, ...any), e settings.MenuEntry, lk Lookup) {
+func imageEntry(w func(string, ...any), e settings.MenuEntry, lk Lookup, sb bool) {
 	img, ok := lk.Image(e.ImageID)
 	if !ok || img.Status != images.StatusReady {
 		w("echo This image is not available (deleted or still importing).")
@@ -161,6 +168,15 @@ func imageEntry(w func(string, ...any), e settings.MenuEntry, lk Lookup) {
 	default:
 		w("sanboot --no-describe ${easypxe}/iso/%s.iso || goto failed", img.ID)
 		return
+	}
+	if sb && img.Kind != images.KindWindows { // wimboot is signed itself
+		if img.Shim != "" {
+			// The distribution's signed shim checks its signed kernel. iPXE
+			// skips it when Secure Boot is off; BIOS has no shim at all.
+			w("iseq ${platform} pcbios || shim %s/%s || goto failed", img0, img.Shim)
+		} else {
+			w("echo Note: no Secure Boot loader for this image (import it again if Secure Boot is on).")
+		}
 	}
 	w("boot || goto failed")
 }

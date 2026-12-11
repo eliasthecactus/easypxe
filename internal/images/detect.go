@@ -36,7 +36,7 @@ func detect(paths []string) detection {
 	case has(set, "sources/boot.wim") && (has(set, "sources/install.wim") || has(set, "sources/install.esd") || has(set, "sources/install.swm")):
 		return detection{kind: KindWindows}
 	case has(set, "casper/vmlinuz") && has(set, "casper/initrd"):
-		return detection{kind: KindUbuntu, keepISO: true, extract: []string{"casper/vmlinuz", "casper/initrd", ".disk/info"}}
+		return detection{kind: KindUbuntu, keepISO: true, extract: []string{"casper/vmlinuz", "casper/initrd", ".disk/info", "efi/boot/bootx64.efi"}}
 	case has(set, "images/pxeboot/vmlinuz") && has(set, "images/pxeboot/initrd.img"):
 		d := detection{kind: KindRHEL}
 		if !repo {
@@ -46,7 +46,7 @@ func detect(paths []string) detection {
 	case has(set, "live/filesystem.squashfs"):
 		if k, i := liveBoot(set); k != "" && i != "" {
 			return detection{kind: KindLive, kernel: k, initrd: i,
-				extract: []string{k, i, "live/filesystem.squashfs", ".disk/info"}}
+				extract: []string{k, i, "live/filesystem.squashfs", ".disk/info", "efi/boot/bootx64.efi"}}
 		}
 	}
 	switch {

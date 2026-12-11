@@ -19,13 +19,14 @@ func itoa(i int) string { return strconv.Itoa(i) }
 
 // Config is what the service needs from the settings, resolved.
 type Config struct {
-	Mode      string
-	Iface     string
-	ServerIP  net.IP
-	BootPort  int
-	EFILoader string
-	Full      settings.FullDHCP
-	OwnMAC    string // requests from this address (our own network scan) are ignored
+	Mode       string
+	Iface      string
+	ServerIP   net.IP
+	BootPort   int
+	EFILoader  string
+	SecureBoot bool
+	Full       settings.FullDHCP
+	OwnMAC     string // requests from this address (our own network scan) are ignored
 }
 
 // client describes a DHCP request from a boot client's point of view.
@@ -106,6 +107,9 @@ func (cfg Config) BootFile(c client) string {
 	if cfg.EFILoader == settings.LoaderSNPOnly {
 		efi = "snponly.efi"
 	}
+	if cfg.SecureBoot { // signed shim, which loads the signed iPXE next to it
+		efi = "sb/" + strings.TrimSuffix(efi, ".efi") + "-shim.efi"
+	}
 	switch {
 	case !c.HasArch || c.Arch == iana.INTEL_X86PC:
 		if c.HTTP {
@@ -168,6 +172,14 @@ type responder struct {
 	cfg    Config
 	leases leaser
 	now    func() time.Time
+	// skip, if set, says that a client chose "local disk" a moment ago:
+	// its firmware boot requests get no boot file, so the firmware goes on
+	// to the disk instead of another round through the network.
+	skip func(mac string) bool
+}
+
+func (r *responder) skipBoot(req *dhcpv4.DHCPv4, c client) bool {
+	return r.skip != nil && !c.IPXE && r.skip(req.ClientHWAddr.String())
 }
 
 // respond computes the reply to req received on localPort. A nil result
@@ -212,6 +224,12 @@ func (r *responder) proxy(req *dhcpv4.DHCPv4, localPort int) *result {
 	c := classify(req)
 	if !c.PXE && !c.HTTP {
 		return nil // not a boot client: the real DHCP server answers it
+	}
+	if r.skipBoot(req, c) {
+		if req.MessageType() == dhcpv4.MessageTypeDiscover && localPort == dhcpv4.ServerPort {
+			return &result{Log: fmt.Sprintf("%s: chose local disk, not answered", c)}
+		}
+		return nil
 	}
 	var mt dhcpv4.MessageType
 	switch req.MessageType() {
@@ -318,7 +336,9 @@ func (r *responder) fullReply(req *dhcpv4.DHCPv4, c client, mt dhcpv4.MessageTyp
 		return nil
 	}
 	line := fmt.Sprintf("%s %s", strings.ToLower(mt.String()), ip)
-	if c.bootClient() {
+	if c.bootClient() && r.skipBoot(req, c) {
+		line = fmt.Sprintf("%s %s (chose local disk: no boot file)", c, line)
+	} else if c.bootClient() {
 		if file := r.bootFields(resp, c); file != "" {
 			line = fmt.Sprintf("%s %s → %s", c, line, file)
 		}

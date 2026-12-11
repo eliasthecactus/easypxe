@@ -96,6 +96,10 @@
               <option value="snponly">{t('net.efiLoader.snponly')}</option>
             </select>
           </label>
+          <label class="field check-field">
+            <span><input type="checkbox" bind:checked={net.secureBoot} /> {t('net.secureBoot')}</span>
+            <div class="help">{t('net.secureBootHelp')}</div>
+          </label>
         </div>
       </section>
 

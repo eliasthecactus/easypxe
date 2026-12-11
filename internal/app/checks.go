@@ -211,6 +211,15 @@ func (a *App) entryLabel(id string) string {
 	return ""
 }
 
+func (a *App) entryIsLocal(id string) bool {
+	for _, e := range a.settings.Get().Menu.Entries {
+		if e.ID == id {
+			return e.Type == settings.EntryLocal
+		}
+	}
+	return false
+}
+
 func (a *App) clientList() []clientView {
 	out := []clientView{}
 	for _, c := range a.clients.List() {

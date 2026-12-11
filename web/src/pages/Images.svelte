@@ -224,6 +224,9 @@
           {/if}
           {#if img.error}<div class="notice err small">{img.error}</div>{/if}
           {#if img.note}<div class="notice info small">{img.note}</div>{/if}
+          {#if data.secureBoot && img.status === 'ready' && ['ubuntu', 'rhel', 'debian', 'live'].includes(img.kind) && !img.shim}<div class="notice warn small">{t('img.noShim')}</div>{/if}
+          {#if data.secureBoot && img.status === 'ready' && img.shim && img.shimGen > 0 && img.shimGen < data.minShimGen}<div class="notice warn small">{t('img.oldShim')}</div>{/if}
+          {#if data.secureBoot && img.status === 'ready' && img.kind === 'iso'}<div class="notice warn small">{t('img.isoSecureBoot')}</div>{/if}
           {#if img.editions?.length}
             <details>
               <summary class="small">{t('img.editions', { n: img.editions.length })}</summary>

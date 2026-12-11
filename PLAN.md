@@ -152,7 +152,7 @@ Ports used: 67/udp, 4011/udp, 69/udp, 8080/tcp, 8443/tcp, 445/tcp. The dashboard
 - The SMB share is read-only with a random generated user; its credentials are inside `install.cmd`.
 - Full DHCP mode can break a network: guarded by detection and a confirmation dialog.
 
-## Secure Boot (not in v1)
+## Secure Boot (since v0.2.0, see the v0.2.0 section)
 
 Decision: v1 requires Secure Boot to be off on the clients; the README says so and the dashboard shows it. Later (phase 5): iPXE has a Microsoft-signed shim since November 2025 (iPXE 16.1) that loads iPXE binaries signed by the iPXE CA. easypxe uses upstream iPXE binaries from the start so that switching to the signed set later is a file swap, not a rebuild. Open for phase 5: whether wimboot is covered by that chain; fallback is a WDS-style path (Microsoft's signed `bootmgfw.efi` + BCD + `boot.wim` over TFTP).
 
@@ -321,3 +321,78 @@ Tested in the lab:
 Found: after a container reboot easypxe started before eth1 had its address and stayed without DHCP (fixed with the retry above). A fresh install serves proxyDHCP on the interface with the default route; on a LAN with PXE-first PCs they see the easypxe menu (default "local disk") until the admin picks the right interface or mode.
 
 Open before v0.1.0: create the public repo, commit, push, tag v0.1.0 (runs the release), check the published image and the curl install line once.
+
+## v0.2.0 (11.12.2026)
+
+- Secure Boot: signed shim + signed iPXE from ipxeboot.tar.gz (sb/,
+  arm64/sb/), switch on the Network page. Linux entries run
+  `shim <distro shim>` before `boot`; wimboot is signed. Images keep their
+  shim (Ubuntu/live: efi/boot/bootx64.efi, RHEL: EFI/BOOT/BOOTX64.EFI,
+  Debian: bootnetx64.efi); older images get it at start.
+- No extra UEFI HTTP boot pass for one minute after "local disk".
+- Install history (table installs, CSV), clients survive restarts.
+- Backup/import of network, menu, profiles (System page).
+- Update hint (GitHub latest release, daily, EASYPXE_UPDATE_CHECK=off).
+- Dependabot, SECURITY.md, issue templates, cosign-signed images + SBOM.
+- Lab (Proxmox OVMF with Microsoft keys enrolled): Ubuntu 24.04 installed
+  with Secure Boot on (mokutil: enabled).
+
+## Next: boot rules and richer profiles (v0.3, plan)
+
+Research notes (Schneegans generator, autoinstall/preseed/kickstart,
+FOG/MAAS/Foreman) are summarized here; nothing built yet.
+
+### Boot rules (default entry per device)
+
+- Ordered rule list, first match wins, last rule = global default.
+- Match on: MAC or MAC prefix, BIOS/UEFI, architecture, IP range (CIDR),
+  and SMBIOS values iPXE knows: manufacturer, product (model), serial,
+  UUID, asset tag (glob, e.g. product "HP EliteBook 8*").
+- Action: default entry + timeout, or "show menu, no timeout", or "boot
+  local disk at once", or "boot entry at once (no menu)".
+- How: the menu script first fetches
+  `${easypxe}/menu.ipxe?mac=..&platform=..&arch=..&uuid=..&serial=..&mfr=..&product=..`
+  and the server picks the default. No DHCP changes needed.
+- UI: Bootmenü page gets a "Rules" panel with selects for field and
+  action, a test box ("which rule hits this client?") and per client on
+  the dashboard: "rule matched".
+
+### Install once, then local disk
+
+- Per entry option "after a successful install, boot this PC from disk"
+  (default on for automatic installs).
+- The existing `/report` "finished" marks the MAC (and SMBIOS UUID) as
+  installed; next boots go straight to local disk (no menu wait) until
+  someone clicks "Reinstall on next boot" on the client, or the menu
+  key is pressed (keep a short "press M for menu" window).
+- Same idea as Foreman's build flag and MAAS deployed state.
+
+### Windows profile (Schneegans generator ideas, MIT, reuse lists with attribution)
+
+- Selects instead of text: UI language (only languages in the image),
+  locale + keyboard (embedded lists: UserLocale.json,
+  KeyboardIdentifier.json; locale preselects keyboard), time zone
+  (TimeOffset.json), home location (GeoId.json), edition (from the WIM).
+- Disk: GPT/MBR auto, recovery partition (none / size), target disk rule
+  (first, largest, no USB).
+- Computer name: prefix + random, prefix + serial number, ask.
+- Accounts: several local users with group, password never expires,
+  lockout policy.
+- Privacy/express settings off, no BitLocker auto-encryption, Remote
+  Desktop on, PowerShell execution policy, long paths, Edge first run
+  off, widgets/Bing/app suggestions off.
+- Bloatware checklist (Bloatware.json, ~60 apps).
+- Explorer/taskbar defaults (file extensions, This PC, left taskbar,
+  search box style) via the default user hive.
+- Wi-Fi profile, script phases (system, first logon, each new user).
+
+### Linux profiles
+
+- Selects: time zone (IANA list), keyboard (xkb layouts), locale.
+- Disk: layout (LVM / plain / btrfs), LUKS encryption with passphrase,
+  disk choice (largest / SSD / first).
+- Install type: minimal / server / desktop (Ubuntu source id, Debian
+  tasksel, RHEL environment group).
+- Mirror and proxy, NTP servers, automatic security updates,
+  extra repos (RHEL: EPEL), several users, SSH password login on/off,
+  firewall on with SSH open, SELinux mode (RHEL).

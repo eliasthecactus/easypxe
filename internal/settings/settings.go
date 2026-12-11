@@ -29,11 +29,14 @@ type Settings struct {
 }
 
 type Network struct {
-	Interface string   `json:"interface"` // "" = automatic
-	ServerIP  string   `json:"serverIp"`  // "" = first IPv4 of the interface
-	Mode      string   `json:"mode"`
-	EFILoader string   `json:"efiLoader"`
-	Full      FullDHCP `json:"full"`
+	Interface string `json:"interface"` // "" = automatic
+	ServerIP  string `json:"serverIp"`  // "" = first IPv4 of the interface
+	Mode      string `json:"mode"`
+	EFILoader string `json:"efiLoader"`
+	// SecureBoot hands UEFI clients the Microsoft-signed shim and the
+	// signed iPXE, so they boot with Secure Boot on (and off).
+	SecureBoot bool     `json:"secureBoot"`
+	Full       FullDHCP `json:"full"`
 }
 
 type FullDHCP struct {

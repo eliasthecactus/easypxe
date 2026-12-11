@@ -49,6 +49,7 @@ func (a *App) imageRoutes(api *http.ServeMux) {
 	api.HandleFunc("GET /api/images", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"images": a.images.List(), "folder": a.images.FolderFiles(), "has7z": a.images.Has7z(),
+			"secureBoot": a.settings.Get().Network.SecureBoot, "minShimGen": images.MinShimGen,
 			"importDir": a.images.ImportDir(), "disk": a.diskStatus(),
 		})
 	})

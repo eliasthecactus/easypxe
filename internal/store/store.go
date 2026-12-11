@@ -1,5 +1,5 @@
 // Package store keeps easypxe's state in one SQLite file: settings (as JSON
-// documents), the event log and DHCP leases.
+// documents), the event log, DHCP leases and the install history.
 package store
 
 import (
@@ -33,6 +33,15 @@ CREATE TABLE IF NOT EXISTS leases (
 	ip TEXT NOT NULL UNIQUE,
 	hostname TEXT NOT NULL DEFAULT '',
 	expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS installs (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	ts INTEGER NOT NULL,
+	mac TEXT NOT NULL DEFAULT '',
+	ip TEXT NOT NULL DEFAULT '',
+	host TEXT NOT NULL DEFAULT '',
+	entry TEXT NOT NULL DEFAULT '',
+	firmware TEXT NOT NULL DEFAULT ''
 );`
 
 func Open(path string) (*Store, error) {
@@ -178,4 +187,53 @@ func (s *Store) DeleteLease(mac string) error {
 func (s *Store) ClearLeases() error {
 	_, err := s.db.Exec(`DELETE FROM leases`)
 	return err
+}
+
+// MaxInstalls is how many install reports are kept.
+const MaxInstalls = 10000
+
+// Install is one finished install ("install finished" report).
+type Install struct {
+	ID       int64     `json:"id"`
+	Time     time.Time `json:"time"`
+	MAC      string    `json:"mac,omitempty"`
+	IP       string    `json:"ip,omitempty"`
+	Host     string    `json:"host,omitempty"`
+	Entry    string    `json:"entry,omitempty"` // label of the menu entry at the time
+	Firmware string    `json:"firmware,omitempty"`
+}
+
+func (s *Store) AddInstall(in Install) error {
+	res, err := s.db.Exec(`INSERT INTO installs(ts, mac, ip, host, entry, firmware) VALUES(?,?,?,?,?,?)`,
+		in.Time.UnixMilli(), in.MAC, in.IP, in.Host, in.Entry, in.Firmware)
+	if err != nil {
+		return err
+	}
+	if id, _ := res.LastInsertId(); id%100 == 0 {
+		_, _ = s.db.Exec(`DELETE FROM installs WHERE id <= ?`, id-MaxInstalls)
+	}
+	return nil
+}
+
+// Installs returns up to limit installs, newest first.
+func (s *Store) Installs(limit int) ([]Install, error) {
+	if limit <= 0 || limit > MaxInstalls {
+		limit = 500
+	}
+	rows, err := s.db.Query(`SELECT id, ts, mac, ip, host, entry, firmware FROM installs ORDER BY id DESC LIMIT ?`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Install{}
+	for rows.Next() {
+		var in Install
+		var ts int64
+		if err := rows.Scan(&in.ID, &ts, &in.MAC, &in.IP, &in.Host, &in.Entry, &in.Firmware); err != nil {
+			return nil, err
+		}
+		in.Time = time.UnixMilli(ts)
+		out = append(out, in)
+	}
+	return out, rows.Err()
 }

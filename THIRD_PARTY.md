@@ -7,6 +7,7 @@ licences apply to them, not to easypxe.
 | Component | Version | Licence | Source |
 |---|---|---|---|
 | iPXE (`undionly.kpxe`, `ipxe.efi`, `snponly.efi`, ARM64 builds) | v2.0.0 | GPL-2.0-or-later (with UBDL) | https://github.com/ipxe/ipxe/tree/v2.0.0 |
+| iPXE Secure Boot builds (`sb/ipxe-shim.efi`: shim signed by Microsoft; `sb/ipxe.efi`, `sb/snponly.efi`: signed iPXE) | v2.0.0 | shim: BSD-2-Clause; iPXE: GPL-2.0-or-later (with UBDL) | https://github.com/ipxe/ipxe/releases/tag/v2.0.0, https://github.com/rhboot/shim |
 | wimboot | v2.9.0 | GPL-2.0-or-later | https://github.com/ipxe/wimboot/tree/v2.9.0 |
 
 The container image also contains, installed from Alpine Linux packages:

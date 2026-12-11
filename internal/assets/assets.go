@@ -5,6 +5,7 @@ package assets
 import (
 	"embed"
 	"io/fs"
+	"path"
 	"strings"
 )
 
@@ -30,6 +31,15 @@ var Required = []string{
 	"arm64/ipxe.efi",
 	"arm64/snponly.efi",
 	"wimboot",
+	// Secure Boot: signed shim and signed iPXE
+	"sb/ipxe-shim.efi",
+	"sb/ipxe.efi",
+	"sb/snponly-shim.efi",
+	"sb/snponly.efi",
+	"arm64/sb/ipxe-shim.efi",
+	"arm64/sb/ipxe.efi",
+	"arm64/sb/snponly-shim.efi",
+	"arm64/sb/snponly.efi",
 }
 
 // Missing returns the required files that were not embedded at build time.
@@ -50,4 +60,12 @@ func Versions() string {
 		return ""
 	}
 	return strings.Join(strings.Fields(strings.ReplaceAll(strings.TrimSpace(string(b)), "\n", ", ")), " ")
+}
+
+// Optional reports whether a missing file p is normal: iPXE asks for
+// autoexec.ipxe on every boot, and the shim for files it can do without
+// (revocation lists, an extra certificate). Not worth a log line.
+func Optional(p string) bool {
+	b := path.Base(p)
+	return b == "autoexec.ipxe" || strings.HasPrefix(b, "revocations_") || strings.HasPrefix(b, "shim_certificate")
 }

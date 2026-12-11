@@ -2,6 +2,8 @@ package app
 
 import (
 	"bytes"
+	"context"
+	"encoding/csv"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -186,6 +188,19 @@ func (a *App) routes() http.Handler {
 	api.HandleFunc("GET /api/clients", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, a.clientList())
 	})
+	api.HandleFunc("GET /api/installs", a.handleInstalls)
+	api.HandleFunc("GET /api/backup", a.handleBackupExport)
+	api.HandleFunc("POST /api/update/check", func(w http.ResponseWriter, r *http.Request) {
+		if !a.updates.Status().Enabled {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "the update check is off (EASYPXE_UPDATE_CHECK=off or a development build)"})
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+		defer cancel()
+		a.updates.Check(ctx)
+		writeJSON(w, http.StatusOK, a.updates.Status())
+	})
+	api.HandleFunc("POST /api/backup/import", a.handleBackupImport)
 	api.HandleFunc("POST /api/network/scan", func(w http.ResponseWriter, r *http.Request) {
 		res := a.runScan()
 		writeJSON(w, http.StatusOK, map[string]any{"scan": res, "checks": a.checks()})
@@ -282,7 +297,7 @@ func (a *App) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"hostname":  host,
 		"network": map[string]any{
 			"iface": resolved.Iface, "serverIp": ip, "subnet": subnet, "error": netErr,
-			"mode": s.Network.Mode, "bootUrl": a.bootURL(),
+			"mode": s.Network.Mode, "bootUrl": a.bootURL(), "secureBoot": s.Network.SecureBoot,
 		},
 		"services": map[string]any{
 			"dhcp": a.dhcp.Status(),
@@ -297,6 +312,7 @@ func (a *App) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"activeLeases": active,
 		"checks":       a.checks(),
 		"scan":         scan,
+		"update":       a.updates.Status(),
 	})
 }
 
@@ -359,4 +375,36 @@ func uiHandler() http.Handler {
 		}
 		http.ServeContent(w, r, path.Base(p), time.Time{}, bytes.NewReader(b))
 	})
+}
+
+// handleInstalls lists the install history, as JSON or (format=csv) as a
+// CSV file for a spreadsheet.
+func (a *App) handleInstalls(w http.ResponseWriter, r *http.Request) {
+	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	list, err := a.st.Installs(limit)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if r.URL.Query().Get("format") != "csv" {
+		writeJSON(w, http.StatusOK, list)
+		return
+	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="easypxe-installs.csv"`)
+	cw := csv.NewWriter(w)
+	_ = cw.Write([]string{"time", "host", "mac", "ip", "entry", "firmware"})
+	for _, in := range list {
+		_ = cw.Write([]string{in.Time.Format(time.RFC3339), csvSafe(in.Host), in.MAC, in.IP, csvSafe(in.Entry), in.Firmware})
+	}
+	cw.Flush()
+}
+
+// csvSafe keeps spreadsheet programs from running a value as a formula
+// (host names come from the installed systems).
+func csvSafe(s string) string {
+	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
+		return "'" + s
+	}
+	return s
 }

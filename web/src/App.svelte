@@ -9,6 +9,7 @@
   import Images from './pages/Images.svelte'
   import Profiles from './pages/Profiles.svelte'
   import Logs from './pages/Logs.svelte'
+  import System from './pages/System.svelte'
 
   const pages = [
     { id: 'dashboard', key: 'nav.dashboard', comp: Dashboard },
@@ -17,6 +18,7 @@
     { id: 'profiles', key: 'nav.profiles', comp: Profiles },
     { id: 'menu', key: 'nav.menu', comp: Menu },
     { id: 'logs', key: 'nav.logs', comp: Logs },
+    { id: 'system', key: 'nav.system', comp: System },
   ]
 
   let session = $state(null) // null = unknown, {authenticated, user, version}

@@ -25,12 +25,21 @@ get "https://github.com/ipxe/ipxe/releases/download/$IPXE_VERSION/ipxeboot.tar.g
 get "https://github.com/ipxe/wimboot/releases/download/$WIMBOOT_VERSION/wimboot" wimboot "$WIMBOOT_SHA256"
 tar xzf "$tmp/ipxeboot.tar.gz" -C "$tmp"
 
-mkdir -p "$out/arm64"
+mkdir -p "$out/arm64/sb" "$out/sb"
 cp "$tmp/ipxeboot/undionly.kpxe"        "$out/undionly.kpxe"
 cp "$tmp/ipxeboot/x86_64/ipxe.efi"      "$out/ipxe.efi"
 cp "$tmp/ipxeboot/x86_64/snponly.efi"   "$out/snponly.efi"
 cp "$tmp/ipxeboot/arm64/ipxe.efi"       "$out/arm64/ipxe.efi"
 cp "$tmp/ipxeboot/arm64/snponly.efi"    "$out/arm64/snponly.efi"
+# Secure Boot: Microsoft-signed shim (it loads the signed iPXE of the same
+# name, ipxe-shim.efi -> ipxe.efi) and the signed iPXE builds.
+for a in x86_64:sb arm64:arm64/sb; do
+	src="$tmp/ipxeboot/${a%%:*}-sb"; dst="$out/${a#*:}"
+	cp -L "$src/ipxe-shim.efi"    "$dst/ipxe-shim.efi"
+	cp -L "$src/snponly-shim.efi" "$dst/snponly-shim.efi"
+	cp "$src/ipxe.efi"            "$dst/ipxe.efi"
+	cp "$src/snponly.efi"         "$dst/snponly.efi"
+done
 cp "$tmp/wimboot"                       "$out/wimboot"
 printf 'ipxe %s\nwimboot %s\n' "$IPXE_VERSION" "$WIMBOOT_VERSION" > "$out/VERSIONS"
 echo "assets ready in $out"

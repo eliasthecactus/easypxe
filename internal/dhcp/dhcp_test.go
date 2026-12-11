@@ -194,3 +194,49 @@ func TestDestination(t *testing.T) {
 		t.Fatalf("relay expected, got %s", got)
 	}
 }
+
+func TestSkipAfterLocalDisk(t *testing.T) {
+	r := proxyResponder()
+	r.skip = func(mac string) bool { return mac == mac1.String() }
+	httpBoot := []dhcpv4.Modifier{
+		dhcpv4.WithOption(dhcpv4.OptClassIdentifier("HTTPClient:Arch:00016:UNDI:003001")),
+		dhcpv4.WithOption(dhcpv4.OptClientArch(iana.EFI_X86_64_HTTP)),
+	}
+	if res := r.respond(discover(t, mac1, httpBoot...), 67); res == nil || res.Resp != nil {
+		t.Fatalf("firmware request after 'local' should only be logged: %+v", res)
+	}
+	if res := r.respond(discover(t, mac2, httpBoot...), 67); res == nil || res.Resp == nil {
+		t.Fatal("another client must still be answered")
+	}
+	ipxe := append(pxe(iana.EFI_X86_64), dhcpv4.WithUserClass("iPXE", false))
+	if res := r.respond(discover(t, mac1, ipxe...), 67); res == nil || res.Resp == nil {
+		t.Fatal("iPXE itself must still be answered")
+	}
+}
+
+func TestSecureBootLoaders(t *testing.T) {
+	r := proxyResponder()
+	r.cfg.SecureBoot = true
+	cases := []struct {
+		mods []dhcpv4.Modifier
+		want string
+	}{
+		{pxe(iana.INTEL_X86PC), "undionly.kpxe"},
+		{pxe(iana.EFI_X86_64), "sb/ipxe-shim.efi"},
+		{pxe(iana.EFI_ARM64), "arm64/sb/ipxe-shim.efi"},
+		{[]dhcpv4.Modifier{
+			dhcpv4.WithOption(dhcpv4.OptClassIdentifier("HTTPClient:Arch:00016:UNDI:003001")),
+			dhcpv4.WithOption(dhcpv4.OptClientArch(iana.EFI_X86_64_HTTP)),
+		}, "http://10.77.0.2:8080/sb/ipxe-shim.efi"},
+	}
+	for _, c := range cases {
+		res := r.respond(discover(t, mac1, c.mods...), 67)
+		if res == nil || res.Resp == nil || res.Resp.BootFileName != c.want {
+			t.Fatalf("want %s, got %+v", c.want, res)
+		}
+	}
+	r.cfg.EFILoader = settings.LoaderSNPOnly
+	if res := r.respond(discover(t, mac1, pxe(iana.EFI_X86_64)...), 67); res.Resp.BootFileName != "sb/snponly-shim.efi" {
+		t.Fatalf("snponly: %s", res.Resp.BootFileName)
+	}
+}

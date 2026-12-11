@@ -25,8 +25,11 @@ TFTP, HTTP boot, an SMB share for Windows Setup and the web UI.
   mode, logs. No config files, no per-host setup.
 - **Tells you what is wrong.** Scans the network for other DHCP and boot
   servers, names the program that blocks a port, shows every boot client
-  from DHCP to "install finished".
+  from DHCP to "install finished", and keeps an install history (CSV).
+- **Secure Boot** with the Microsoft-signed shim of iPXE: Windows and the
+  Linux installers boot with Secure Boot on.
 - BIOS, UEFI x64, UEFI ARM64 and UEFI HTTP boot (iPXE v2.0.0).
+- Backup and restore of settings, menu and profiles in one file.
 - English and German.
 
 | Images | Profiles | Boot menu |
@@ -93,7 +96,8 @@ cannot serve DHCP to your LAN. Images for amd64 and arm64.
    keys). The preview shows the answer file it produces.
 5. **Boot menu**: add entries that combine an image (and edition) with a
    profile. Keep "Boot from local disk" as the default.
-6. Boot a PC from the network. Secure Boot must be off for now.
+6. Boot a PC from the network. For PCs with Secure Boot on, turn on
+   **Secure Boot** on the Network page (see below).
 
 ## Network modes
 
@@ -105,6 +109,32 @@ cannot serve DHCP to your LAN. Images for amd64 and arm64.
 
 Never run full DHCP where another DHCP server answers: the dashboard
 reports this as an error.
+
+## Secure Boot
+
+Turn on **Secure Boot** on the Network page. UEFI clients then get the
+shim that the iPXE project had signed by Microsoft, which loads the signed
+iPXE. It works with Secure Boot on and off.
+
+- **Windows**: wimboot is signed, nothing else to do.
+- **Linux** (Ubuntu, Debian netboot, RHEL/Alma/Rocky, live images): iPXE
+  loads the distribution's own signed shim, which checks the
+  distribution's signed kernel. easypxe keeps that shim when it imports an
+  image. Images imported before v0.2.0 get it added at the next start
+  (live images: import them again).
+- **Old ISOs**: shims from before 2024 (shim 15.7 and older, for example
+  AlmaLinux 9.3) are revoked, and firmware refuses them with "Security
+  Policy Violation". easypxe marks such images; import a current ISO.
+- **Plain ISOs** (sanboot) do not boot with Secure Boot on.
+- The signed iPXE is built by the iPXE project with fewer features. If an
+  entry with your own iPXE commands stops working, that may be the reason.
+- The shim in iPXE v2.0.0 is signed with the Microsoft UEFI CA 2011. PCs
+  that only trust the newer 2023 CA cannot boot it yet.
+
+Tested on Proxmox (OVMF with the Microsoft keys enrolled): Windows 11
+24H2, Ubuntu 24.04.3, Debian 13 netboot and AlmaLinux 9 (current ISO)
+installed with Secure Boot on; BIOS clients keep working with the switch
+on.
 
 ## Ports
 
@@ -138,6 +168,7 @@ the web UI.
 | `EASYPXE_SERVER_IP` | address of the interface | first start only, then set in the UI |
 | `EASYPXE_TLS` | `on` | `off` if a reverse proxy terminates TLS |
 | `EASYPXE_TLS_CERT` / `EASYPXE_TLS_KEY` | self-signed | your own certificate |
+| `EASYPXE_UPDATE_CHECK` | `on` | asks GitHub once a day for a newer release (only a hint in the UI, never installs); `off` to turn it off |
 
 ## Security
 
@@ -151,9 +182,20 @@ the web UI.
 - easypxe ships no Microsoft files. You bring your own installation media
   and licences.
 
+## Backup and updates
+
+The **System** page downloads a backup of the network settings, the boot
+menu and the profiles (it contains the profile passwords: keep it safe).
+On a new server, import the images first, then the backup: menu entries
+find their images by name, and entries whose image is missing are listed
+and left out. Images themselves are not part of the backup.
+
+The same page shows whether a newer release exists. To update, run the
+install command again, or pull the new image (`docker compose pull &&
+docker compose up -d`).
+
 ## Limits
 
-- No Secure Boot yet.
 - No per-host settings: every client sees the same menu. This is on
   purpose.
 - IPv4 only.

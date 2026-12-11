@@ -66,6 +66,9 @@
     <p class="muted">{t('common.loading')}</p>
   {:else}
     {#if status.network.error}<div class="notice err">{status.network.error}</div>{/if}
+    {#if status.update?.available}
+      <div class="notice info">{t('upd.available', { v: status.update.latest })} <a href={status.update.url} target="_blank" rel="noopener">{t('upd.notes')}</a> · <a href="#/system">{t('upd.how')}</a></div>
+    {/if}
     {#if status.assets.missing.length}<div class="notice err">{t('dash.missing', { files: status.assets.missing.join(', ') })}</div>{/if}
 
     <section class="panel checks">
@@ -129,7 +132,7 @@
         <dt>{t('dash.version')}</dt><dd>{status.version} · {status.hostname}</dd>
         <dt>{t('dash.uptime')}</dt><dd>{fmtUptime(status.uptimeSec)}</dd>
       </dl>
-      <p class="muted small note">{t('dash.secureBoot')}</p>
+      <p class="muted small note">{status.network.secureBoot ? t('dash.secureBootOn') : t('dash.secureBoot')}</p>
     </section>
 
     <section class="panel">
