@@ -5,6 +5,9 @@ Boot a PC from the network, pick an entry, and Windows or Linux installs
 itself. One container or one binary brings everything it needs: DHCP,
 TFTP, HTTP boot, an SMB share for Windows Setup and the web UI.
 
+**Documentation: [eliasthecactus.github.io/easypxe](https://eliasthecactus.github.io/easypxe/)**
+(guide, how network boot works step by step, every profile option).
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 - **Works next to your existing DHCP server.** By default easypxe only
@@ -259,6 +262,10 @@ make test
 make docker   # container image
 make dist     # release files: Linux tarballs, SHA256SUMS, install.sh
 ```
+
+The documentation site lives in `docs/` (VitePress): `cd docs && npm ci &&
+npm run dev`. Pushes to `main` that change `docs/` publish it to GitHub
+Pages.
 
 ## Licence
 

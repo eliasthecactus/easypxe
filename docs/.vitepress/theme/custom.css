@@ -1,0 +1,20 @@
+:root {
+  --vp-c-brand-1: #0f766e;
+  --vp-c-brand-2: #0d9488;
+  --vp-c-brand-3: #14b8a6;
+  --vp-c-brand-soft: rgba(20, 184, 166, 0.14);
+  --vp-home-hero-name-color: #0f766e;
+}
+.dark {
+  --vp-c-brand-1: #5eead4;
+  --vp-c-brand-2: #2dd4bf;
+  --vp-c-brand-3: #14b8a6;
+  --vp-home-hero-name-color: #5eead4;
+}
+.shots img { border: 1px solid var(--vp-c-divider); border-radius: 8px; }
+.mermaid { margin: 1.5rem 0; }
+.mermaid { display: flex; justify-content: center; min-height: 2rem; }
+.mermaid svg { max-width: 100%; height: auto; }
+/* mermaid measures labels outside .vp-doc: keep the doc's paragraph styles out of them */
+.vp-doc .mermaid p { margin: 0; line-height: 1.5; }
+.vp-doc .mermaid foreignObject { overflow: visible; }

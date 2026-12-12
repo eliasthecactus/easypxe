@@ -10,3 +10,6 @@ internal/assets/files/*
 bin/
 /dist/
 /spike/
+docs/node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
